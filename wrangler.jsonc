@@ -7,5 +7,11 @@
     "directory": "./out",
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page"
-  }
+  },
+  "routes": [
+    {
+      "pattern": "nsym.dev/*",
+      "zone_name": "nsym.dev"
+    }
+  ]
 }

@@ -1,15 +1,23 @@
 # Cloudflare Workers Static Assets
 
-The existing Vercel build remains unchanged unless `CF_STATIC_EXPORT=1` is set.
+Use Node.js 24 and npm. The default Next.js build remains available for Vercel.
 
 ```sh
 npm ci
+npm audit
 CF_STATIC_EXPORT=1 npm run build
-npx wrangler dev
+npx wrangler@4.175.0 dev --local
 ```
 
-Verify the home page, article routes, navigation, 404 responses and `/og/<article-id>` (PNG response). Check the generated `out/` directory before deployment.
+Check the home page, article navigation, missing paths (404), and PNG responses at
+`/og/<article-id>`. Review the output in `out/` before publishing.
+Static exports include direct URLs for articles omitted from the listing.
 
-For Workers Builds, use the build command `CF_STATIC_EXPORT=1 npm run build` and deploy command `npx wrangler deploy`. Connect the desired production branch only after verifying the build. Set the custom domain in the Cloudflare dashboard. The `workers.dev` endpoint and preview URLs are disabled by default.
+After verification, run `npx wrangler@4.175.0 deploy` from this directory.
+This updates the production Worker `blog-site` at https://nsym.dev.
+The route in wrangler.jsonc requires proxied apex DNS records. Keep workers.dev and preview
+URLs disabled. Leave www and wildcard records unchanged.
 
-Review site metadata and external links separately before changing the public domain. Avoid enabling a new public endpoint until that review is complete.
+Verify HTTPS, article links, JS/CSS and PNGs on the public hostname.
+Use Wrangler rollback for a bad release. Keep the Vercel deployment available
+until the migration is confirmed.
