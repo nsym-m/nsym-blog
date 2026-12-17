@@ -1,0 +1,47 @@
+name: Cloudflare production
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.repository == 'nsym-m/nsym-blog'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci
+      - run: CF_STATIC_EXPORT=1 npm run build
+      - run: |
+          test -s out/index.html
+          test -s out/404.html
+          for page in out/articles/*.html; do
+            name=$(basename "$page" .html)
+            test -s "out/og/$name"
+          done
+          npm install --prefix "$RUNNER_TEMP/cli" wrangler@4.175.0 --no-audit --no-fund
+      - name: Publish and verify
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: f2e11413153d3e0b498779f119e79281
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo 'Missing CLOUDFLARE_API_TOKEN'; exit 1; }
+          cli="$RUNNER_TEMP/cli/node_modules/.bin/wrangler"
+          "$cli" deploy --config workers/wrangler.jsonc
+          "$cli" deploy --config wrangler.jsonc
+          for attempt in {1..12}; do
+            if curl -fsS https://nsym.dev/ -o "$RUNNER_TEMP/home" && cmp -s out/index.html "$RUNNER_TEMP/home"; then exit 0; fi
+            sleep 5
+          done
+          exit 1
