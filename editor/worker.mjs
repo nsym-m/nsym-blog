@@ -116,7 +116,7 @@ export async function handle(
         '/index.md',
       {
         method: 'PUT',
-        redirect: 'error',
+        redirect: 'manual',
         headers: {
           'User-Agent': 'nsym-blog-editor',
           Authorization: 'Bearer ' + env.BLOG_GITHUB_TOKEN,

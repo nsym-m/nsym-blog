@@ -115,6 +115,8 @@ test('create only in the intended repo, preserve Unicode, never overwrite', asyn
     sent.url,
     'https://api.github.com/repos/nsym-m/nsym-blog/contents/articles/test-article/index.md',
   )
+  // Workers rejects redirect: error at the configured compatibility date.
+  assert.equal(sent.opts.redirect, "manual")
   assert.equal(sent.opts.headers.Authorization, 'Bearer fake')
   const data = JSON.parse(sent.opts.body)
   assert.equal(data.branch, 'main')
