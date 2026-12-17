@@ -1,0 +1,135 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { generateKeyPair, SignJWT } from 'jose'
+import { handle } from './worker.mjs'
+const { privateKey, publicKey } = await generateKeyPair('RS256')
+const config = {
+  issuer: 'https://example.cloudflareaccess.com',
+  aud: 'editor',
+  email: 'author@example.com',
+}
+const env = {
+  EDITOR_ACCESS: JSON.stringify(config),
+  BLOG_GITHUB_TOKEN: 'fake',
+  ASSETS: { fetch: () => new Response('public') },
+}
+const jwt = (overrides = {}) =>
+  new SignJWT({
+    iss: config.issuer,
+    aud: config.aud,
+    email: config.email,
+    sub: 'author',
+    exp: Math.floor(Date.now() / 1000) + 600,
+    ...overrides,
+  })
+    .setIssuedAt()
+    .setProtectedHeader({ alg: 'RS256' })
+    .sign(privateKey)
+const valid = await jwt()
+const article = {
+  title: '日本語の記事',
+  body: '## 見出し\n\n本文',
+  slug: 'test-article',
+}
+const request = (path, token, body, origin = 'https://nsym.dev') =>
+  new Request('https://nsym.dev' + path, {
+    method: body ? 'POST' : 'GET',
+    headers: {
+      Origin: origin,
+      'Content-Type': 'application/json',
+      ...(token ? { 'Cf-Access-Jwt-Assertion': token } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+const check = (req, send, settings = env) =>
+  handle(
+    req,
+    settings,
+    () => publicKey,
+    send ||
+      (() => {
+        throw Error('unexpected')
+      }),
+  )
+test('public pages remain accessible, private resources require login', async () => {
+  assert.equal(await (await check(request('/'))).text(), 'public')
+  for (const p of [
+    '/write',
+    '/write/app.js',
+    '/write/style.css',
+    '/write/publish',
+  ])
+    assert.equal((await check(request(p))).status, 401)
+  const res = await check(request('/write', valid))
+  assert.equal(res.status, 200)
+  assert.doesNotMatch(await res.text(), /github_pat|type="password"/)
+  assert.match(res.headers.get('Cache-Control'), /no-store/)
+})
+test('invalid signature, expiry, issuer, audience, email and missing settings fail closed', async () => {
+  for (const token of [
+    valid + 'bad',
+    await jwt({ exp: 1 }),
+    await jwt({ iss: 'https://other.cloudflareaccess.com' }),
+    await jwt({ aud: 'other' }),
+    await jwt({ email: 'other@example.com' }),
+  ]) {
+    assert.ok(
+      [401, 403].includes(
+        (await check(request('/write/publish', token, article))).status,
+      ),
+    )
+  }
+  assert.equal((await check(request('/write', valid), null, {})).status, 401)
+})
+test('reject cross-origin submission and unsafe paths', async () => {
+  assert.equal(
+    (
+      await check(
+        request('/write/publish', valid, article, 'https://elsewhere.example'),
+      )
+    ).status,
+    403,
+  )
+  for (const slug of ['../x', 'x/y', '', 'a'.repeat(81)])
+    assert.equal(
+      (await check(request('/write/publish', valid, { ...article, slug })))
+        .status,
+      422,
+    )
+})
+test('create only in the intended repo, preserve Unicode, never overwrite', async () => {
+  let sent
+  const res = await check(
+    request('/write/publish', valid, {
+      ...article,
+      branch: 'other',
+      sha: 'bad',
+    }),
+    async (url, opts) => {
+      sent = { url, opts }
+      return new Response(null, { status: 201 })
+    },
+  )
+  assert.equal(res.status, 201)
+  assert.equal(
+    sent.url,
+    'https://api.github.com/repos/nsym-m/nsym-blog/contents/articles/test-article/index.md',
+  )
+  assert.equal(sent.opts.headers.Authorization, 'Bearer fake')
+  const data = JSON.parse(sent.opts.body)
+  assert.equal(data.branch, 'main')
+  assert.equal(data.sha, undefined)
+  assert.match(
+    Buffer.from(data.content, 'base64').toString(),
+    /published: true\n---\n\n## 見出し\n\n本文/,
+  )
+  assert.equal(
+    (
+      await check(
+        request('/write/publish', valid, article),
+        async () => new Response(null, { status: 422 }),
+      )
+    ).status,
+    409,
+  )
+})

@@ -8,8 +8,8 @@
     />
     <meta name="robots" content="noindex,nofollow" />
     <title>記事を書く | nsym.dev</title>
-    <link rel="stylesheet" href="/write.css" />
-    <script defer src="/write.js"></script>
+    <link rel="stylesheet" href="/write/style.css" />
+    <script defer src="/write/app.js"></script>
   </head>
   <body>
     <main>
@@ -55,6 +55,7 @@
         ><button id="backup">下書きを保存（.md）</button
         ><button id="clear">新規</button>
       </footer>
+      <a href="/cdn-cgi/access/logout">ログアウト</a>
       <dialog id="confirm">
         <form id="form">
           <h2>記事を公開</h2>
@@ -72,28 +73,6 @@
           <p>
             公開リポジトリに本文を保存し、自動でブログを更新します。既存記事は上書きしません。
           </p>
-          <details>
-            <summary>初回の認証設定</summary>
-            <p>
-              <a
-                href="https://github.com/settings/personal-access-tokens/new"
-                target="_blank"
-                rel="noreferrer"
-                >GitHub で専用トークンを作成</a
-              >し、対象を nsym-m/nsym-blog のみに限定して Contents に Read and
-              write を指定してください。トークンは GitHub
-              に直接送信します。次回は端末のパスワード自動入力を利用できます。
-            </p>
-          </details>
-          <input type="hidden" autocomplete="username" value="nsym-m" />
-          <label
-            >GitHub トークン<input
-              id="key"
-              required
-              type="password"
-              autocomplete="current-password"
-              placeholder="github_pat_…"
-          /></label>
           <p id="error" role="alert"></p>
           <div class="actions">
             <button id="cancel" type="button">戻る</button

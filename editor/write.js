@@ -141,9 +141,6 @@ $('publish').onclick = () => {
   $('confirm').showModal()
 }
 $('cancel').onclick = () => $('confirm').close()
-$('confirm').onclose = () => {
-  $('key').value = ''
-}
 $('confirm').oncancel = (e) => {
   if ($('send').disabled) e.preventDefault()
 }
@@ -151,43 +148,32 @@ $('form').onsubmit = async (e) => {
   e.preventDefault()
   const slug = $('slug').value
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return
-  const token = $('key').value.trim()
-  if (!token.startsWith('github_pat_')) {
-    $('error').textContent = 'GitHub の Fine-grained token を入力してください。'
-    return
-  }
-  const file = 'articles/' + slug + '/index.md'
-  for (const id of ['send', 'cancel', 'slug', 'key']) $(id).disabled = true
-  $('error').textContent = 'GitHub に保存中…'
+  for (const id of ['send', 'cancel', 'slug']) $(id).disabled = true
+  $('error').textContent = '公開準備中…'
   try {
-    const bytes = new TextEncoder().encode(markdown(true))
-    let data = ''
-    for (const b of bytes) data += String.fromCharCode(b)
-    const res = await fetch(
-      'https://api.github.com/repos/' + repo + '/contents/' + file,
-      {
-        method: 'PUT',
-        redirect: 'error',
-        credentials: 'omit',
-        signal: AbortSignal.timeout(30000),
-        headers: {
-          Authorization: 'Bearer ' + token,
-          'Content-Type': 'application/json',
-          Accept: 'application/vnd.github+json',
-        },
-        body: JSON.stringify({
-          branch: 'main',
-          message: 'post: ' + $('title').value.trim(),
-          content: btoa(data),
-        }),
-      },
-    )
+    const res = await fetch('/write/publish', {
+      method: 'POST',
+      redirect: 'manual',
+      credentials: 'same-origin',
+      signal: AbortSignal.timeout(30000),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: $('title').value.trim(),
+        body: $('body').value,
+        slug,
+      }),
+    })
+    if (res.type === 'opaqueredirect' || [401, 403].includes(res.status)) {
+      $('error').textContent =
+        'ログインの有効期限が切れました。下書きを保存してからページを再読み込みしてください。'
+      return
+    }
     if (res.status !== 201) {
       $('error').textContent = [409, 422].includes(res.status)
         ? '同じ URL の記事があるか、入力に問題があります。既存の記事は上書きしません。'
         : '保存できませんでした（' +
           res.status +
-          '）。トークンの期限とリポジトリの書き込み権限を確認してください。'
+          '）。下書きを残しました。しばらくしてからもう一度お試しください。'
       return
     }
     $('confirm').close()
@@ -211,6 +197,6 @@ $('form').onsubmit = async (e) => {
     $('error').textContent =
       '通信結果を確認できません。再送する前に GitHub の記事一覧をご確認ください。'
   } finally {
-    for (const id of ['send', 'cancel', 'slug', 'key']) $(id).disabled = false
+    for (const id of ['send', 'cancel', 'slug']) $(id).disabled = false
   }
 }

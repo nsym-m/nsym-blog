@@ -34,3 +34,23 @@ After adding the secret, run the workflow manually to test the first release.
 The separate blog-www-redirect Worker preserves paths and queries and
 returns 308 to the HTTPS apex. Its custom domain is www.nsym.dev. To deploy it separately, run
 `npx wrangler@4.175.0 deploy --config workers/wrangler.jsonc`.
+
+## Private authoring
+
+Before merging this change, enable Cloudflare Access with Passkeys and a
+self-hosted application covering nsym.dev/write and its descendants. Restrict
+the Allow policy to the author’s exact email address. Do not add a bypass.
+The first passkey enrollment can require an email code.
+
+Provision the following encrypted secrets on blog-site outside Git:
+
+- EDITOR_ACCESS is a JSON object with issuer (https://TEAM.cloudflareaccess.com
+  without trailing slash), aud (the application audience), and email (author).
+- BLOG_GITHUB_TOKEN is a fine-grained token for this repository only, with
+  Contents read/write. It is separate from the Actions deployment token.
+
+Run the static export before node --test editor/auth.test.mjs. The editor bundle
+is imported by the Worker only and must never appear under out/. Verify that
+anonymous requests to /write and /write/publish require authentication, public
+articles still load, and /write.html is unavailable. Use a phone to enroll and
+test the real passkey. Drafts remain in browser storage after Access logout.

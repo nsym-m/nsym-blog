@@ -6,12 +6,18 @@
   "assets": {
     "directory": "./out",
     "html_handling": "drop-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/write",
+      "/write/*"
+    ]
   },
   "routes": [
     {
       "pattern": "nsym.dev",
       "custom_domain": true
     }
-  ]
+  ],
+  "main": "editor/worker.mjs"
 }
