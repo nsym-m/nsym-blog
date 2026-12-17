@@ -21,3 +21,17 @@ URLs disabled. Leave www and wildcard records unchanged.
 Verify HTTPS, article links, JS/CSS and PNGs on the public hostname.
 Use Wrangler rollback for a bad release. Keep the Vercel deployment available
 until the migration is confirmed.
+
+## GitHub Actions
+
+Push to main or run Cloudflare production manually from main. The workflow
+builds without production credentials. Only the publish step receives the
+repository secret CLOUDFLARE_API_TOKEN. Scope it to Workers Scripts edit for
+the hosting account and Zone read / Workers Routes edit for nsym.dev.
+DNS edit is not needed. Without this secret, pushes only verify the build.
+After adding the secret, run the workflow manually to test the first release.
+
+The separate blog-www-redirect Worker preserves paths and queries and
+returns 308 to the HTTPS apex. Both www records must be proxied for the
+www route to receive traffic. To deploy it separately, run
+`npx wrangler@4.175.0 deploy --config workers/wrangler.jsonc`.

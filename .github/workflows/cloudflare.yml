@@ -36,7 +36,12 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: f2e11413153d3e0b498779f119e79281
         run: |
-          test -n "$CLOUDFLARE_API_TOKEN" || { echo 'Missing CLOUDFLARE_API_TOKEN'; exit 1; }
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::Build only. Set CLOUDFLARE_API_TOKEN to enable deployment."
+            echo "Build only. No deployment was performed." >> "$GITHUB_STEP_SUMMARY"
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then exit 1; fi
+            exit 0
+          fi
           cli="$RUNNER_TEMP/cli/node_modules/.bin/wrangler"
           "$cli" deploy --config workers/wrangler.jsonc
           "$cli" deploy --config wrangler.jsonc
