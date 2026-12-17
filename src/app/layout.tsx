@@ -11,6 +11,7 @@ export default function RootLayout({
   return (
     <html lang="ja-JP" suppressHydrationWarning>
       <head>
+        <link rel="alternate" type="application/rss+xml" title="nsym.dev" href="/feed.xml" />
         <meta name="color-scheme" content="light dark" />
         {/* Global Site Tag (gtag.js) - Google Analytics */}
         <script

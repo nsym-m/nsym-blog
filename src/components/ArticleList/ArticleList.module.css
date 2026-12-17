@@ -16,3 +16,48 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 2rem 0 1rem;
+}
+.heading h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.heading span,
+.heading a {
+  font-size: 0.875rem;
+  color: var(--seconory-color);
+}
+.heading a {
+  margin-left: auto;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+.tools input,
+.tools select,
+.reset {
+  min-width: 0;
+  min-height: 46px;
+  border: 1px solid color-mix(in srgb, currentColor 23%, transparent);
+  border-radius: 10px;
+  padding: 0 0.65rem;
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  background: var(--seconory-background);
+}
+.reset {
+  cursor: pointer;
+}
+.tools + .grid {
+  margin-top: 1.25rem;
+}

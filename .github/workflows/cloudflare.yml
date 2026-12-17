@@ -26,6 +26,10 @@ jobs:
       - run: |
           test -s out/index.html
           test -s out/404.html
+          test -s out/feed.xml
+          test -s out/write.html
+          test -s out/write.js
+          test -s out/write.css
           for page in out/articles/*.html; do
             name=$(basename "$page" .html)
             test -s "out/og/$name"
