@@ -10,8 +10,8 @@
   },
   "routes": [
     {
-      "pattern": "nsym.dev/*",
-      "zone_name": "nsym.dev"
+      "pattern": "nsym.dev",
+      "custom_domain": true
     }
   ]
 }
