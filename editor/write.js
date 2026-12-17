@@ -5,7 +5,7 @@ import sanitize from 'rehype-sanitize'
 import stringify from 'rehype-stringify'
 
 const $ = (id) => document.getElementById(id)
-const draftKey = 'nsym.write.v1'
+
 const repo = 'nsym-m/nsym-blog'
 const processor = unified().use(parse).use(html).use(sanitize).use(stringify)
 function timestamp() {
@@ -22,38 +22,30 @@ function newSlug() {
     crypto.randomUUID().slice(0, 6)
   )
 }
-$('slug').value = newSlug()
-try {
-  const draft = JSON.parse(localStorage.getItem(draftKey))
-  if (draft) {
-    for (const id of ['title', 'body', 'slug']) $(id).value = draft[id]
-    $('saved').textContent = '下書きを復元しました'
-  }
-} catch {
-  $('saved').textContent = '自動保存を利用できません'
-}
+let importedDraft = null
+let current = null,
+  dirty = false,
+  busy = false,
+  mode = '',
+  items = [],
+  filter = 'all'
 function count() {
   $('count').textContent = Array.from($('body').value).length + ' 文字'
   $('url').textContent = 'nsym.dev/articles/' + $('slug').value
 }
-count()
 function save() {
+  dirty = true
+  $('result').hidden = true
+  $('saved').textContent = '未保存'
   count()
-  try {
-    localStorage.setItem(
-      draftKey,
-      JSON.stringify({
-        title: $('title').value,
-        body: $('body').value,
-        slug: $('slug').value,
-      }),
-    )
-    $('saved').textContent = '端末に保存済み'
-  } catch {
-    $('saved').textContent = '保存失敗・ファイル保存を推奨'
-  }
 }
 for (const id of ['title', 'body', 'slug']) $(id).oninput = save
+window.addEventListener('beforeunload', (e) => {
+  if (dirty || busy) {
+    e.preventDefault()
+    e.returnValue = true
+  }
+})
 $('bar').onclick = (e) => {
   const { prefix, end = '' } = e.target.dataset
   if (!prefix) return
@@ -89,114 +81,250 @@ function view(preview) {
 }
 $('preview').onclick = () => view(true)
 $('edit').onclick = () => view(false)
-function markdown(published) {
-  return [
-    '---',
-    'title: ' + JSON.stringify($('title').value.trim()),
-    'createdAt: "' + timestamp() + '"',
-    'updatedAt: ""',
-    'published: ' + published,
-    '---',
-    '',
-    $('body').value,
-    '',
-  ].join('\n')
-}
-$('backup').onclick = () => {
-  const a = document.createElement('a')
-  a.download = ($('slug').value || 'draft') + '.md'
-  a.href = URL.createObjectURL(
-    new Blob([markdown(false)], { type: 'text/markdown' }),
-  )
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000)
-}
-function reset() {
-  $('title').value = $('body').value = ''
-  $('slug').value = newSlug()
-  try {
-    localStorage.removeItem(draftKey)
-  } catch {}
-  $('saved').textContent = '新しい下書き'
+function status() {
+  const live = current?.published
+  $('badge').textContent = current ? (live ? '公開中' : '下書き') : '新規'
+  $('draft').textContent = live ? '下書きに戻す' : '下書き保存'
+  $('publish').textContent = live ? '更新へ' : '公開へ'
+  $('remove').hidden = !current
+  $('slug').readOnly = !!current
+  $('saved').textContent = current ? '保存済み' : ''
   count()
+}
+function openEditor(item) {
+  importedDraft = null
+  current = item
+  $('title').value = item?.title || ''
+  $('body').value = item?.body || ''
+  $('slug').value = item?.slug || newSlug()
+  dirty = false
+  $('result').hidden = true
+  status()
   view(false)
 }
-$('clear').onclick = () => {
-  if (confirm('この端末の下書きを消して新しい記事を書きますか？')) {
-    reset()
-    $('result').hidden = true
+function canLeave() {
+  return !busy && (!dirty || confirm('未保存の変更を破棄しますか？'))
+}
+function notice(text, link = false) {
+  $('result').textContent = text
+  $('result').hidden = false
+  if (link) {
+    const a = document.createElement('a')
+    a.href = 'https://github.com/' + repo + '/actions/workflows/cloudflare.yml'
+    a.textContent = '反映状況'
+    a.target = '_blank'
+    a.rel = 'noopener noreferrer'
+    $('result').append(' ', a)
   }
 }
-$('publish').onclick = () => {
-  for (const id of ['title', 'body']) {
-    if (!$(id).value.trim()) {
-      view(false)
-      $(id).focus()
-      $('saved').textContent = 'タイトルと本文を入力してください'
-      return
+function lock(yes) {
+  busy = yes
+  for (const el of document.querySelectorAll('button,input,textarea'))
+    el.disabled = yes
+}
+async function api(payload) {
+  const res = await fetch('/write/manage', {
+    method: 'POST',
+    redirect: 'manual',
+    credentials: 'same-origin',
+    signal: AbortSignal.timeout(30000),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (res.type === 'opaqueredirect' || [401, 403].includes(res.status))
+    throw Error(
+      'ログイン期限切れです。本文をコピーして再ログインしてください。',
+    )
+  if (res.status === 409)
+    throw Error(
+      '同じURLの記事があるか、別の端末で変更されました。上書きせずに停止しました。',
+    )
+  if (res.status === 413) throw Error('記事のサイズが大きすぎます。')
+  if (!res.ok)
+    throw Error('処理できませんでした。記事管理で最新の状態をご確認ください。')
+  return res.json()
+}
+function message(e) {
+  return e.name === 'Error'
+    ? e.message
+    : '通信結果を確認できません。再送前に記事管理で確認してください。'
+}
+function render() {
+  $('rows').replaceChildren()
+  for (const item of items) {
+    if (filter !== 'all' && item.published !== (filter === 'live')) continue
+    if (
+      !item.title.toLowerCase().includes($('find').value.trim().toLowerCase())
+    )
+      continue
+    const row = document.createElement('button')
+    const meta = document.createElement('small')
+    meta.textContent =
+      (item.published ? '公開中' : '下書き') +
+      '　' +
+      (item.updatedAt || item.createdAt).slice(0, 10)
+    row.append(meta, item.title)
+    row.onclick = async () => {
+      if (!canLeave()) return
+      lock(true)
+      try {
+        const article = await api({ action: 'read', slug: item.slug })
+        $('libraryDialog').close()
+        openEditor(article)
+      } catch (e) {
+        $('rows').textContent = message(e)
+      } finally {
+        lock(false)
+      }
     }
+    $('rows').append(row)
   }
-  $('summary').textContent = $('title').value
+  if (!$('rows').childElementCount) $('rows').textContent = '記事がありません'
+}
+$('find').oninput = render
+$('filters').onclick = (e) => {
+  if (!e.target.dataset.filter) return
+  filter = e.target.dataset.filter
+  for (const btn of $('filters').children)
+    btn.setAttribute('aria-pressed', String(btn === e.target))
+  render()
+}
+$('library').onclick = async () => {
+  $('find').value = ''
+  $('libraryDialog').showModal()
+  $('rows').textContent = '記事を読み込んでいます…'
+  lock(true)
+  try {
+    items = await api({ action: 'list' })
+    render()
+  } catch (e) {
+    $('rows').textContent = message(e)
+  } finally {
+    lock(false)
+  }
+}
+$('closeList').onclick = () => $('libraryDialog').close()
+$('clear').onclick = () => {
+  if (canLeave()) openEditor(null)
+}
+function prepare(next) {
+  mode = next
+  const del = mode === 'delete',
+    draft = mode === 'draft'
+  if (
+    !del &&
+    (!$('title').value.trim() || (!draft && !$('body').value.trim()))
+  ) {
+    view(false)
+    notice('タイトル' + (draft ? '' : 'と本文') + 'を入力してください。')
+    return
+  }
+  if (draft && !current?.published && $('slug').checkValidity()) return submit()
+  $('heading').textContent = del
+    ? '記事を削除'
+    : draft
+      ? '下書きに戻す'
+      : current?.published
+        ? '公開記事を更新'
+        : '記事を公開'
+  $('summary').textContent = del ? current.title : $('title').value.trim()
+  $('hint').textContent = del
+    ? '記事ファイルを削除します。未保存の変更も失われます。'
+    : draft
+      ? '公開中の記事を取り下げ、今の内容を下書きとして保存します。'
+      : '保存後、数分でブログに反映されます。'
+  $('send').textContent = del
+    ? '削除する'
+    : draft
+      ? '下書きに戻す'
+      : current?.published
+        ? '更新する'
+        : '公開する'
+  $('send').classList.toggle('destructive', del)
   $('error').textContent = ''
   $('confirm').showModal()
 }
+$('remove').onclick = () => prepare('delete')
+$('draft').onclick = () => prepare('draft')
+$('publish').onclick = () => prepare('publish')
 $('cancel').onclick = () => $('confirm').close()
-$('confirm').oncancel = (e) => {
-  if ($('send').disabled) e.preventDefault()
-}
-$('form').onsubmit = async (e) => {
+for (const id of ['confirm', 'libraryDialog'])
+  $(id).oncancel = (e) => {
+    if (busy) e.preventDefault()
+  }
+$('form').onsubmit = (e) => {
   e.preventDefault()
-  const slug = $('slug').value
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return
-  for (const id of ['send', 'cancel', 'slug']) $(id).disabled = true
-  $('error').textContent = '公開準備中…'
+  submit()
+}
+async function submit() {
+  if (busy) return
+  const slug = current?.slug || $('slug').value
+  const title = $('title').value.trim(),
+    body = $('body').value
+  const del = mode === 'delete',
+    published = mode === 'publish',
+    wasLive = current?.published
+  const action = del ? 'delete' : current ? 'update' : 'create'
+  $('saved').textContent = del ? '削除中…' : '保存中…'
+  $('error').textContent = ''
+  lock(true)
   try {
-    const res = await fetch('/write/publish', {
-      method: 'POST',
-      redirect: 'manual',
-      credentials: 'same-origin',
-      signal: AbortSignal.timeout(30000),
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        title: $('title').value.trim(),
-        body: $('body').value,
-        slug,
-      }),
+    const result = await api({
+      action,
+      slug,
+      sha: current?.sha,
+      ...(del ? { confirm: slug } : { title, body, published }),
     })
-    if (res.type === 'opaqueredirect' || [401, 403].includes(res.status)) {
-      $('error').textContent =
-        'ログインの有効期限が切れました。下書きを保存してからページを再読み込みしてください。'
-      return
-    }
-    if (res.status !== 201) {
-      $('error').textContent = [409, 422].includes(res.status)
-        ? '同じ URL の記事があるか、入力に問題があります。既存の記事は上書きしません。'
-        : '保存できませんでした（' +
-          res.status +
-          '）。下書きを残しました。しばらくしてからもう一度お試しください。'
-      return
-    }
     $('confirm').close()
-    reset()
-    const link = document.createElement('a')
-    link.href = '/articles/' + slug
-    link.textContent = '記事を開く'
-    const runs = document.createElement('a')
-    runs.href =
-      'https://github.com/' + repo + '/actions/workflows/cloudflare.yml'
-    runs.textContent = '公開状況を確認'
-    $('result').replaceChildren(
-      'GitHub に保存しました。公開処理には数分かかります。 ',
-      runs,
-      ' ／ ',
-      link,
-    )
-    $('result').hidden = false
-    $('result').scrollIntoView()
-  } catch {
-    $('error').textContent =
-      '通信結果を確認できません。再送する前に GitHub の記事一覧をご確認ください。'
+    if (importedDraft) {
+      try {
+        if (localStorage.getItem('nsym.write.v1') === importedDraft)
+          localStorage.removeItem('nsym.write.v1')
+      } catch {}
+      importedDraft = null
+    }
+    dirty = false
+    if (del) {
+      openEditor(null)
+      notice('記事を削除しました。', true)
+    } else {
+      current = { ...result, title, body }
+      status()
+      notice(
+        published
+          ? '保存しました。公開処理中です。'
+          : wasLive
+            ? '下書きに戻しました。公開の取り下げを反映中です。'
+            : '下書きを保存しました。記事管理から再開できます。',
+        published || wasLive,
+      )
+    }
+    window.scrollTo(0, 0)
+  } catch (e) {
+    $('saved').textContent = dirty ? '未保存' : ''
+    if ($('confirm').open) $('error').textContent = message(e)
+    else {
+      notice(message(e))
+      window.scrollTo(0, 0)
+    }
   } finally {
-    for (const id of ['send', 'cancel', 'slug']) $(id).disabled = false
+    lock(false)
   }
 }
+openEditor(null)
+// Read the previous editor's draft once, without writing new drafts to this device.
+try {
+  const raw = localStorage.getItem('nsym.write.v1')
+  const old = JSON.parse(raw)
+  if (
+    old &&
+    (old.title || old.body) &&
+    confirm('以前この端末に保存した下書きを開きますか？')
+  ) {
+    importedDraft = raw
+    $('title').value = old.title || ''
+    $('body').value = old.body || ''
+    if (old.slug) $('slug').value = old.slug
+    save()
+  }
+} catch {}

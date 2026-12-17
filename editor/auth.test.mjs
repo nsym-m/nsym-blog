@@ -107,7 +107,10 @@ test('create only in the intended repo, preserve Unicode, never overwrite', asyn
     }),
     async (url, opts) => {
       sent = { url, opts }
-      return new Response(null, { status: 201 })
+      return Response.json(
+        { content: { sha: 'a'.repeat(40) } },
+        { status: 201 },
+      )
     },
   )
   assert.equal(res.status, 201)
@@ -116,7 +119,7 @@ test('create only in the intended repo, preserve Unicode, never overwrite', asyn
     'https://api.github.com/repos/nsym-m/nsym-blog/contents/articles/test-article/index.md',
   )
   // Workers rejects redirect: error at the configured compatibility date.
-  assert.equal(sent.opts.redirect, "manual")
+  assert.equal(sent.opts.redirect, 'manual')
   assert.equal(sent.opts.headers.Authorization, 'Bearer fake')
   const data = JSON.parse(sent.opts.body)
   assert.equal(data.branch, 'main')
@@ -134,4 +137,70 @@ test('create only in the intended repo, preserve Unicode, never overwrite', asyn
     ).status,
     409,
   )
+})
+
+test('manage requires authentication; drafts, editing and deletion use version checks', async () => {
+  const path = '/write/manage'
+  let file = null,
+    version = 0
+  const git = async (url, opts) => {
+    if (url.includes('git/trees/'))
+      return Response.json({
+        tree: file
+          ? [
+              {
+                path: 'articles/test-article/index.md',
+                type: 'blob',
+                sha: file.sha,
+              },
+            ]
+          : [],
+      })
+    assert(url.includes('/contents/articles/test-article/index.md'))
+    if (opts.method === 'GET') return Response.json(file)
+    const data = JSON.parse(opts.body)
+    if (file && file.sha !== data.sha) return Response.json({}, { status: 409 })
+    if (opts.method === 'DELETE') {
+      file = null
+      return Response.json({})
+    }
+    file = { sha: String(++version).padStart(40, '0'), content: data.content }
+    return Response.json(
+      { content: file },
+      { status: version === 1 ? 201 : 200 },
+    )
+  }
+  const call = (action, fields = {}) =>
+    check(request(path, valid, { ...article, action, ...fields }), git)
+  assert.equal(
+    (await check(request(path, null, { action: 'list' }))).status,
+    401,
+  )
+  assert.equal((await call('create', { published: false })).status, 201)
+  assert.equal((await (await call('list')).json())[0].published, false)
+  const draft = await (await call('read')).json()
+  assert.equal(draft.body, article.body)
+  assert.equal(
+    (await call('update', { sha: draft.sha, published: true, title: '変更後' }))
+      .status,
+    200,
+  )
+  const live = await (await call('read')).json()
+  assert.equal(live.createdAt, draft.createdAt)
+  assert.equal(live.title, '変更後')
+  assert.equal(live.published, true)
+  assert.equal(
+    (await call('update', { sha: draft.sha, published: false })).status,
+    409,
+  )
+  assert.equal((await call('delete', { sha: live.sha })).status, 422)
+  assert.equal(
+    (await call('delete', { sha: draft.sha, confirm: article.slug })).status,
+    409,
+  )
+  assert.equal(
+    (await call('delete', { sha: live.sha, confirm: article.slug })).status,
+    200,
+  )
+  assert.deepEqual(await (await call('list')).json(), [])
 })

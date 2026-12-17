@@ -11,7 +11,7 @@ npx wrangler@4.175.0 dev --local
 
 Check the home page, article navigation, missing paths (404), and PNG responses at
 `/og/<article-id>`. Review the output in `out/` before publishing.
-Static exports include direct URLs for articles omitted from the listing.
+Only published articles are exported, including their share images.
 
 After verification, run `npx wrangler@4.175.0 deploy` from this directory.
 This updates the production Worker `blog-site` at https://nsym.dev.
@@ -53,4 +53,7 @@ Run the static export before node --test editor/auth.test.mjs. The editor bundle
 is imported by the Worker only and must never appear under out/. Verify that
 anonymous requests to /write and /write/publish require authentication, public
 articles still load, and /write.html is unavailable. Use a phone to enroll and
-test the real passkey. Drafts remain in browser storage after Access logout.
+test the real passkey. The authenticated /write/manage endpoint lists, reads, creates, updates and
+deletes articles. Drafts are explicitly saved to GitHub with published set to
+false. They remain visible in the public repository and its history.
+Check that draft HTML, page data, and OG images are absent after deployment.

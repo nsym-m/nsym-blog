@@ -184,3 +184,88 @@ summary {
 footer button {
   padding: 0 6px;
 }
+.state,
+.actions,
+#filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.state {
+  font-size: 13px;
+  color: var(--dim);
+}
+#badge {
+  color: var(--accent);
+  background: var(--paper);
+  border-radius: 6px;
+  padding: 2px 9px;
+  font-weight: bold;
+}
+#draft,
+#library {
+  margin-left: auto;
+  color: var(--accent);
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+nav .primary {
+  margin-left: 0;
+}
+#rows button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 14px 4px;
+  overflow-wrap: anywhere;
+}
+#rows small {
+  display: block;
+  font-weight: 400;
+  color: var(--accent);
+}
+#rows {
+  max-height: 50dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#filters {
+  margin: 12px 0;
+  justify-content: start;
+}
+#result {
+  font-size: 14px;
+  margin-bottom: 12px;
+  padding: 12px;
+}
+#result[hidden] {
+  display: none;
+}
+.danger {
+  color: light-dark(#ab2e31, #ff9c9c);
+}
+.destructive,
+.destructive:hover {
+  background: #aa2439;
+  color: white;
+}
+@media (max-width: 480px) {
+  nav button,
+  nav .primary {
+    font-size: 14px;
+    padding: 0 8px;
+  }
+  nav {
+    gap: 3px;
+  }
+}
+@media (max-width: 355px) {
+  nav button,
+  nav .primary {
+    font-size: 13px;
+    padding: 0 4px;
+  }
+}

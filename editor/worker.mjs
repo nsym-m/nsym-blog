@@ -1,3 +1,4 @@
+import { manage } from './manage.mjs'
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 import pages from './generated.mjs'
 const headers = {
@@ -57,7 +58,7 @@ export async function handle(
     const [type, body] = pages[pathname]
     return reply(200, request.method === 'HEAD' ? null : body, type)
   }
-  if (pathname !== '/write/publish') return reply(404)
+  if (!['/write/publish', '/write/manage'].includes(pathname)) return reply(404)
   if (request.method !== 'POST') return reply(405)
   if (origin !== 'https://nsym.dev' || request.headers.get('Origin') !== origin)
     return reply(403)
@@ -74,64 +75,18 @@ export async function handle(
   } catch {
     return reply(400)
   }
-  const { slug, title, body } = data ?? {}
-  if (
-    typeof slug !== 'string' ||
-    slug.length > 80 ||
-    !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) ||
-    typeof title !== 'string' ||
-    !title.trim() ||
-    title.length > 100 ||
-    /[\r\n\0]/.test(title) ||
-    typeof body !== 'string' ||
-    !body.trim() ||
-    body.length > 200000 ||
-    body.includes('\0')
-  )
-    return reply(422)
-  const date = new Date(Date.now() + 9 * 3600000)
-    .toISOString()
-    .slice(0, 19)
-    .replace('T', ' ')
-  const md = [
-    '---',
-    'title: ' + JSON.stringify(title.trim()),
-    'createdAt: "' + date + '"',
-    'updatedAt: ""',
-    'published: true',
-    '---',
-    '',
-    body,
-    '',
-  ].join('\n')
-  const bytes = new TextEncoder().encode(md)
-  if (bytes.length > 524288) return reply(413)
-  let binary = ''
-  for (let i = 0; i < bytes.length; i += 8192)
-    binary += String.fromCharCode(...bytes.subarray(i, i + 8192))
   try {
-    const res = await send(
-      'https://api.github.com/repos/nsym-m/nsym-blog/contents/articles/' +
-        slug +
-        '/index.md',
-      {
-        method: 'PUT',
-        redirect: 'manual',
-        headers: {
-          'User-Agent': 'nsym-blog-editor',
-          Authorization: 'Bearer ' + env.BLOG_GITHUB_TOKEN,
-          'Content-Type': 'application/json',
-          Accept: 'application/vnd.github+json',
-        },
-        body: JSON.stringify({
-          message: 'post: ' + title.trim(),
-          branch: 'main',
-          content: btoa(binary),
-        }),
-      },
+    const result = await manage(
+      pathname === '/write/publish'
+        ? { ...data, action: 'create', published: true }
+        : data,
+      env.BLOG_GITHUB_TOKEN,
+      send,
     )
     return reply(
-      res.status === 201 ? 201 : [409, 422].includes(res.status) ? 409 : 502,
+      result.status,
+      JSON.stringify(result.data || {}),
+      'application/json',
     )
   } catch {
     return reply(502)

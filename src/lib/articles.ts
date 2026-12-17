@@ -32,7 +32,7 @@ function getFrontMatter(
     throw new Error(`${id}: createdAt is required in front-matter`)
   }
 
-  if (matterData.published == undefined) {
+  if (typeof matterData.published !== 'boolean') {
     throw new Error(`${id}: published is required in front-matter`)
   }
 
@@ -171,7 +171,10 @@ export async function getSortedArticlesData(): Promise<ArticleHeaders> {
 }
 
 export function getAllArticleIds(): ArticleIds {
-  const fileNames = fs.readdirSync(articlesDirectory)
+  const fileNames = fs.readdirSync(articlesDirectory).filter(id => {
+    const file = path.join(articlesDirectory, id, config.articleFileName)
+    return getFrontMatter(id, fs.readFileSync(file, 'utf8')).frontMatter.published === true
+  })
   return fileNames.map((fileName) => {
     return {
       id: fileName.replace(/\.md$/, ''),
@@ -187,6 +190,7 @@ export async function getArticle(id: string): Promise<Article> {
   // Use gray-matter to parse the article metadata section
   const { frontMatter, content } = getFrontMatter(id, fileContents)
 
+  if (!frontMatter.published) throw new Error('Article not published')
   const theme = JSON.parse(
     fs.readFileSync(
       path.join(process.cwd(), `src/assets/${config.codeTheme}`),

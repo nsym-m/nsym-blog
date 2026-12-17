@@ -15,13 +15,18 @@
     <main>
       <header>
         <a href="/" aria-label="ブログに戻る">nsym.dev</a
-        ><span id="saved" role="status">この端末に下書き保存</span>
+        ><button id="library">記事管理</button>
       </header>
+      <div class="state">
+        <span id="badge">新規</span><span id="saved" role="status"></span>
+      </div>
       <nav>
-        <button id="edit" aria-pressed="true">執筆</button
-        ><button id="preview" aria-pressed="false">プレビュー</button
-        ><button id="publish" class="primary">公開へ</button>
+        <button id="edit" aria-pressed="true">執筆</button>
+        <button id="preview" aria-pressed="false">プレビュー</button>
+        <button id="draft">下書き保存</button>
+        <button id="publish" class="primary">公開へ</button>
       </nav>
+      <div id="result" role="status" hidden></div>
       <section id="paper">
         <input
           id="title"
@@ -51,17 +56,34 @@
       </section>
       <article id="view" hidden></article>
       <footer>
-        <span id="count">0 文字</span
-        ><button id="backup">下書きを保存（.md）</button
-        ><button id="clear">新規</button>
+        <span id="count"></span><button id="clear">＋ 新規作成</button>
+        <button id="remove" class="danger" hidden>記事を削除</button>
       </footer>
       <a href="/cdn-cgi/access/logout">ログアウト</a>
+      <dialog id="libraryDialog">
+        <div class="actions">
+          <h2>記事管理</h2>
+          <button id="closeList">閉じる</button>
+        </div>
+        <input
+          id="find"
+          type="search"
+          placeholder="タイトルで検索"
+          aria-label="記事を検索"
+        />
+        <div id="filters">
+          <button data-filter="all" aria-pressed="true">すべて</button
+          ><button data-filter="draft">下書き</button
+          ><button data-filter="live">公開中</button>
+        </div>
+        <div id="rows" aria-live="polite"></div>
+      </dialog>
       <dialog id="confirm">
         <form id="form">
-          <h2>記事を公開</h2>
+          <h2 id="heading"></h2>
           <p id="summary"></p>
           <label
-            >記事の URL（変更可）<input
+            >記事の URL<input
               id="slug"
               autocapitalize="none"
               required
@@ -70,9 +92,7 @@
               autocomplete="off"
           /></label>
           <small id="url"></small>
-          <p>
-            公開リポジトリに本文を保存し、自動でブログを更新します。既存記事は上書きしません。
-          </p>
+          <p id="hint"></p>
           <p id="error" role="alert"></p>
           <div class="actions">
             <button id="cancel" type="button">戻る</button
@@ -80,7 +100,6 @@
           </div>
         </form>
       </dialog>
-      <div id="result" role="status" hidden></div>
     </main>
   </body>
 </html>
