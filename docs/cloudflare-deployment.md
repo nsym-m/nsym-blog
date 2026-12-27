@@ -15,7 +15,7 @@ Only published articles are exported, including their share images.
 
 After verification, run `npx wrangler@4.175.0 deploy` from this directory.
 This updates the production Worker `blog-site` at https://nsym.dev.
-Workers manages DNS for both custom domains. Do not add A or CNAME records
+Workers manages DNS for all three custom domains. Do not add A or CNAME records
 for the apex or www. Keep workers.dev and preview URLs disabled.
 
 Verify HTTPS, article links, JS/CSS and PNGs on the public hostname.
@@ -37,31 +37,32 @@ returns 308 to the HTTPS apex. Its custom domain is www.nsym.dev. To deploy it s
 
 ## Private authoring
 
-Before merging this change, enable Cloudflare Access with Passkeys and a
-self-hosted application covering nsym.dev/write and its descendants. Restrict
-the Allow policy to the author’s exact email address. Do not add a bypass.
-The first passkey enrollment can require an email code.
+The self-hosted Cloudflare Access application protects both admin.nsym.dev
+(all paths) and nsym.dev/write (including descendants). Use Passkeys with the
+author’s exact email in the Allow policy. Keep the same application audience
+on both hosts. Do not add a bypass. Initial enrollment may require an email code.
 
-Provision the following encrypted secrets on blog-site outside Git:
+Provision these encrypted secrets on blog-admin outside Git.
 
-- EDITOR_ACCESS is a JSON object with issuer (https://TEAM.cloudflareaccess.com
-  without trailing slash), aud (the application audience), and email (author).
-- BLOG_GITHUB_TOKEN is a fine-grained token for this repository only, with
-  Contents read/write. It is separate from the Actions deployment token.
+- EDITOR_ACCESS is JSON with issuer (https://TEAM.cloudflareaccess.com without
+  a trailing slash), aud (application audience), and email (author).
+- BLOG_GITHUB_TOKEN grants Contents read/write only on this repository.
+  It is separate from the Actions deployment token.
 
-Run the static export before node --test editor/auth.test.mjs. The editor bundle
-is imported by the Worker only and must never appear under out/. Verify that
-anonymous requests to /write and /write/publish require authentication, public
-articles still load, and /write.html is unavailable. Use a phone to enroll and
-test the real passkey. The authenticated /write/manage endpoint lists, reads, creates, updates and
-deletes articles. Drafts are explicitly saved to GitHub with published set to
-false. They remain visible in the public repository and its history.
-Check that draft HTML, page data, and OG images are absent after deployment.
+The workflow rebuilds the editor and article index on each push. After the
+static export, run `node --test editor/*.test.mjs`. To deploy the editor on
+its own, use `npx wrangler@4.175.0 deploy --config workers/admin.jsonc`.
+The editor assets must stay out of out/. Verify that anonymous requests to
+admin.nsym.dev and its /write/* endpoints require Access login and that the
+author can load the article library after signing in.
 
-### Staged editor move
+With ADMIN_LIVE=1 the public blog-site Worker redirects the old /write entry
+to https://admin.nsym.dev/ after Access login and rejects legacy editor APIs.
+To roll back while the original secrets are in place, remove ADMIN_LIVE and
+redeploy blog-site. Device-local preferences and older local drafts are scoped
+to each hostname. Saved repository drafts are shared across the migration.
 
-The profile, /blogs and /blogs/<id> stay on nsym.dev. The Worker redirects legacy /blog and /articles URLs to /blogs. The separate admin configuration is intentionally outside the production workflow until the new hostname is ready.
-
-1. Protect the entire admin.nsym.dev hostname with Cloudflare Access using the same author-only policy. Assign the separate application audience to the blog-admin Worker's EDITOR_ACCESS secret. Set its BLOG_GITHUB_TOKEN secret through the deployment environment. Do not put secrets in this repository.
-2. After the normal static build and tests, deploy workers/admin.jsonc. Verify login, assets, a draft round trip and anonymous denial. Update the publishing workflow to rebuild the admin Worker with each site deployment, including the article index.
-3. Only after verification, set ADMIN_LIVE=1 on blog-site to redirect the old editor entry point and retire writes through the old hostname. Remove that flag to roll back before removing old bindings. Theme and device-local draft storage are scoped to the hostname.
+The authenticated /write/manage endpoint lists, reads, creates, updates and
+deletes articles. Drafts saved to GitHub with published set to false remain
+visible in the public repository and its history. Verify that draft HTML,
+page data, and share images stay out of the static export.

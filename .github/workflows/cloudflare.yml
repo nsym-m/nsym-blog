@@ -49,6 +49,21 @@ jobs:
           fi
           cli="$RUNNER_TEMP/cli/node_modules/.bin/wrangler"
           "$cli" deploy --config workers/wrangler.jsonc
+          "$cli" deploy --config workers/admin.jsonc
+          # Check the private hostname before switching the public editor entry point.
+          node --input-type=module <<'JS'
+          for (const path of ['/', '/write/manage', '/write/app.js']) {
+            const res = await fetch('https://admin.nsym.dev' + path, {
+              redirect: 'manual', signal: AbortSignal.timeout(15000),
+            })
+            const login = new URL(res.headers.get('location') || 'about:blank')
+            if (res.status !== 302 || login.protocol !== 'https:' ||
+                !login.hostname.endsWith('.cloudflareaccess.com') ||
+                login.pathname !== '/cdn-cgi/access/login/admin.nsym.dev') {
+              throw Error('Missing Access challenge on admin.nsym.dev' + path)
+            }
+          }
+          JS
           "$cli" deploy --config wrangler.jsonc
           for attempt in {1..12}; do
             if curl -fsS https://nsym.dev/ -o "$RUNNER_TEMP/home" && cmp -s out/index.html "$RUNNER_TEMP/home"; then exit 0; fi

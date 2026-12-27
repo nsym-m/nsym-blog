@@ -1,4 +1,4 @@
-// Standalone editor deployment. It has its own Access application and no public assets.
+// Standalone editor deployment. Access also protects the old /write entry point.
 import { handleEditor } from '../editor/worker.mjs'
 
 export function admin(request, env, resolveKeys, send) {

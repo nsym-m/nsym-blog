@@ -206,7 +206,7 @@ test('manage requires authentication; drafts, editing and deletion use version c
   assert.deepEqual(await (await call('list')).json(), [])
 })
 
-test('admin has its own audience, origin and login, and never serves public assets', async () => {
+test('admin validates its configured audience and origin and never serves public assets', async () => {
   const host = 'https://admin.nsym.dev'
   const adminEnv = {
     ...env,
@@ -261,6 +261,27 @@ test('admin has its own audience, origin and login, and never serves public asse
     (await check(request('/write/manage', valid, create), null, live)).status,
     410,
   )
+})
+
+test('shared Access login serves the editor only on admin after cutover', async () => {
+  const live = { ...env, ADMIN_LIVE: '1' }
+  const host = 'https://admin.nsym.dev'
+  for (const path of ['/', '/write/app.js', '/write/style.css']) {
+    const req = new Request(host + path, {
+      headers: { 'Cf-Access-Jwt-Assertion': valid },
+    })
+    const res = await admin(req, env, () => publicKey)
+    assert.equal(res.status, 200)
+    assert.match(res.headers.get('Cache-Control'), /no-store/)
+  }
+  assert.equal((await admin(request('/write', valid), env, () => publicKey)).status, 403)
+  for (const path of ['/write', '/write/']) {
+    const res = await check(request(path, valid), null, live)
+    assert.equal(res.status, 302)
+    assert.equal(res.headers.get('Location'), host + '/')
+  }
+  for (const path of ['/write/app.js', '/write/manage', '/write/publish'])
+    assert.equal((await check(request(path, valid), null, live)).status, 410)
 })
 
 test('redirect legacy article and index links without losing query parameters', async () => {
