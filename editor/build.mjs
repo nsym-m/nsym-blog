@@ -33,8 +33,8 @@ for (const slug of await readdir('articles')) {
   index[sha] = { title, createdAt, updatedAt, published }
   if (!published && process.env.CF_STATIC_EXPORT === '1') {
     for (const p of [
-      'out/articles/' + slug + '.html',
-      'out/articles/' + slug + '.txt',
+      'out/blogs/' + slug + '.html',
+      'out/blogs/' + slug + '.txt',
       'out/og/' + slug,
     ]) {
       const exists = await access(p).then(

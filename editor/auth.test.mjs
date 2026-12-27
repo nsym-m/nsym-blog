@@ -262,3 +262,30 @@ test('admin has its own audience, origin and login, and never serves public asse
     410,
   )
 })
+
+test('redirect legacy article and index links without losing query parameters', async () => {
+  for (const [path, target] of [
+    ['/blog', '/blogs'],
+    ['/blog?source=Zenn', '/blogs?source=Zenn'],
+    ['/articles/', '/blogs'],
+    ['/articles', '/blogs'],
+    [
+      '/articles/test-article/?utm_source=abc',
+      '/blogs/test-article?utm_source=abc',
+    ],
+    ['/blog/test-article', '/blogs/test-article'],
+  ]) {
+    const res = await check(request(path))
+    assert.equal(res.status, 308)
+    assert.equal(res.headers.get('location'), 'https://nsym.dev' + target)
+  }
+  for (const path of [
+    '/blogs',
+    '/blogs/test-article',
+    '/blogroll',
+    '/articleship',
+    '/og/test-article',
+  ]) {
+    assert.equal((await check(request(path))).status, 200)
+  }
+})

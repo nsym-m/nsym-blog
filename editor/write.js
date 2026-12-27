@@ -47,7 +47,7 @@ let current = null,
   filter = 'all'
 function count() {
   $('count').textContent = Array.from($('body').value).length + ' 文字'
-  $('url').textContent = 'nsym.dev/articles/' + $('slug').value
+  $('url').textContent = 'nsym.dev/blogs/' + $('slug').value
 }
 function save() {
   dirty = true

@@ -5,6 +5,7 @@ import styles from '../home.module.css'
 
 export const metadata = {
   title: 'Blog | nsym.dev',
+  alternates: { canonical: 'https://nsym.dev/blogs' },
   description: 'nsym.dev、Zenn、Qiita に書いた記事の一覧。',
 }
 export default async function Blog() {

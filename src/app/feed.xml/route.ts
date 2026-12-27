@@ -10,10 +10,12 @@ function xml(text: string) {
 export async function GET() {
   const articles = await getSortedArticlesData()
   const items = articles.map(({ id, matterData, excerpt }) => {
-    const url = config.siteUrl + '/articles/' + encodeURIComponent(id)
+    const url = config.siteUrl + '/blogs/' + encodeURIComponent(id)
+    // Keep the original identifier so existing subscribers don't receive duplicates.
+    const guid = config.siteUrl + '/articles/' + encodeURIComponent(id)
     const date = new Date(matterData.createdAt.replace(' ', 'T') + '+09:00')
     return `<item><title>${xml(matterData.title)}</title><link>${url}</link>
-      <guid>${url}</guid><pubDate>${date.toUTCString()}</pubDate>
+      <guid isPermaLink="false">${guid}</guid><pubDate>${date.toUTCString()}</pubDate>
       <description>${xml(excerpt)}</description></item>`
   })
   return new Response(

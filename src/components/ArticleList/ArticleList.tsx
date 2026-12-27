@@ -46,7 +46,7 @@ export function ArticleList({
       <div className={styles.heading}>
         {home ? <h2>最近の記事</h2> : <h1>Blog</h1>}
         {home ? (
-          <Link href="/blog">
+          <Link href="/blogs">
             すべての記事 <span aria-hidden="true">→</span>
           </Link>
         ) : (
@@ -135,7 +135,7 @@ export function ArticleList({
               {content}
             </a>
           ) : (
-            <Link key={p.id} href={'/articles/' + p.id} className={styles.row}>
+            <Link key={p.id} href={'/blogs/' + p.id} className={styles.row}>
               {content}
             </Link>
           )
@@ -144,7 +144,7 @@ export function ArticleList({
       {home && results.length > latest && (
         <Link
           className={styles.more}
-          href={platform ? '/blog?source=' + platform : '/blog'}
+          href={platform ? '/blogs?source=' + platform : '/blogs'}
         >
           もっと見る →
         </Link>

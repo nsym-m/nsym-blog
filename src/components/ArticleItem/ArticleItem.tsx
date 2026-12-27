@@ -9,7 +9,7 @@ export const ArticleItem: React.FC<Props> = ({ article }) => {
 
   return (
     <div className={styles.root}>
-      <Link href={`/articles/${article.id}`} className={styles.titleLink}>
+      <Link href={`/blogs/${article.id}`} className={styles.titleLink}>
         <div className={styles.info}>
           <div className={styles.title}>
             {article.matterData.title}

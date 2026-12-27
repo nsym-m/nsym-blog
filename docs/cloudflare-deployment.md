@@ -60,7 +60,7 @@ Check that draft HTML, page data, and OG images are absent after deployment.
 
 ### Staged editor move
 
-The profile, /blog and /articles stay on nsym.dev. The separate admin configuration is intentionally outside the production workflow until the new hostname is ready.
+The profile, /blogs and /blogs/<id> stay on nsym.dev. The Worker redirects legacy /blog and /articles URLs to /blogs. The separate admin configuration is intentionally outside the production workflow until the new hostname is ready.
 
 1. Protect the entire admin.nsym.dev hostname with Cloudflare Access using the same author-only policy. Assign the separate application audience to the blog-admin Worker's EDITOR_ACCESS secret. Set its BLOG_GITHUB_TOKEN secret through the deployment environment. Do not put secrets in this repository.
 2. After the normal static build and tests, deploy workers/admin.jsonc. Verify login, assets, a draft round trip and anonymous denial. Update the publishing workflow to rebuild the admin Worker with each site deployment, including the article index.

@@ -19,12 +19,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const article = await getArticle(id);
   const title = article.header.matterData.title;
   const description = article.header.excerpt;
+  const url = `${config.siteUrl}/blogs/${id}`;
   const ogImageUrl = `${config.siteUrl}/og/${id}`;
 
   return {
     title: `${title} | ${config.siteTitle}`,
     description,
+    alternates: { canonical: url },
     openGraph: {
+      url,
       type: 'article',
       title,
       description,
@@ -53,6 +56,11 @@ export default async function Article({ params }: { params: Promise<{ id: string
   const { id } = await params;
   const article: IArticle = await getArticle(id);
   
+  const share = new URLSearchParams({
+    url: `${config.siteUrl}/blogs/${article.header.id}`,
+    text: article.header.matterData.title,
+    via: config.social.twitter,
+  })
   const sidebar = article.toc.length > 0 ? (
     <TableOfContents items={article.toc} />
   ) : undefined;
@@ -77,7 +85,7 @@ export default async function Article({ params }: { params: Promise<{ id: string
           <div className={utilStyles.article} dangerouslySetInnerHTML={{ __html: article.bodyMdText }} />
         </article>
         <div className={utilStyles.links}>
-          <a href={`${intent}?url=${config.siteUrl}/articles/${article.header.id}&title=${article.header.matterData.title}\n&via=${config.social.twitter}`} target="_blank" rel="noreferrer">
+          <a href={intent + "?" + share.toString()} target="_blank" rel="noreferrer">
             <TwitterCircle></TwitterCircle>
           </a>
           <Link href={'/'} className={utilStyles.titleLink}>

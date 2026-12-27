@@ -29,7 +29,14 @@ export async function handle(
   resolveKeys = getKeys,
   send = fetch,
 ) {
-  const { pathname } = new URL(request.url)
+  const url = new URL(request.url)
+  const { pathname } = url
+  if (/^\/(articles|blog)(?:\/|$)/.test(pathname)) {
+    url.pathname = pathname
+      .replace(/^\/(articles|blog)/, '/blogs')
+      .replace(/\/+$/, '')
+    return Response.redirect(url.href, 308)
+  }
   if (pathname !== '/write' && !pathname.startsWith('/write/'))
     return env.ASSETS.fetch(request)
   if (env.ADMIN_LIVE === '1') {

@@ -10,7 +10,7 @@ export const Header = () => {
   const search = useCallback(() => {
     const field = document.getElementById('article-search')
     if (field) field.focus()
-    else router.push('/blog#article-search')
+    else router.push('/blogs#article-search')
   }, [router])
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
@@ -46,7 +46,7 @@ export const Header = () => {
           </svg>
           Home
         </Link>
-        <Link href="/blog">Blog</Link>
+        <Link href="/blogs">Blog</Link>
         <button
           type="button"
           onClick={search}
