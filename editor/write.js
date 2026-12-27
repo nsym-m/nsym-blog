@@ -7,6 +7,21 @@ import stringify from 'rehype-stringify'
 
 const $ = (id) => document.getElementById(id)
 
+// Follow the blog's theme without changing its saved preference.
+function syncTheme() {
+  let theme
+  try {
+    theme = localStorage.getItem('theme')
+  } catch {}
+  if (theme === 'light' || theme === 'dark')
+    document.documentElement.dataset.theme = theme
+  else delete document.documentElement.dataset.theme
+}
+syncTheme()
+window.addEventListener('storage', (event) => {
+  if (event.key === 'theme' || event.key === null) syncTheme()
+})
+
 const repo = 'nsym-m/nsym-blog'
 const processor = unified().use(parse).use(html).use(sanitize).use(stringify)
 function timestamp() {

@@ -1,21 +1,28 @@
 :root {
   color-scheme: light dark;
-  --bg: #f4f6f8;
-  --ink: #182d34;
-  --paper: white;
-  --line: #dce3e6;
-  --dim: #51656c;
-  --accent: #126859;
+  --bg: light-dark(#f2f2f2, #212121);
+  --ink: light-dark(#212121, #fcfcfc);
+  --paper: light-dark(#fff, #404040);
+  --line: light-dark(#ddd, #5f5f5f);
+  --dim: light-dark(#535353, #cecece);
+  --muted: light-dark(#727272, #bababa);
+  --hover: light-dark(#e8e8e8, #505050);
+  --active: light-dark(#dedede, #555);
+  --focus: light-dark(#848484, #a3a3a3);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #10191d;
-    --ink: #ecf4f5;
-    --paper: #19262b;
-    --line: #35474e;
-    --dim: #b3c7cd;
-    --accent: #77d7bb;
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+::selection {
+  color: var(--paper);
+  background: var(--ink);
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 * {
   box-sizing: border-box;
@@ -77,22 +84,24 @@ button {
   cursor: pointer;
   font-weight: 600;
 }
-button[aria-pressed='true'],
-button:hover {
-  background: var(--line);
+button:hover,
+#bar select:hover {
+  background: var(--hover);
+}
+button[aria-pressed='true'] {
+  background: var(--active);
 }
 button:disabled {
   opacity: 0.55;
 }
 .primary {
   margin-left: auto;
-  background: var(--accent);
-  color: var(--paper);
+  background: var(--ink);
+  color: var(--bg);
   padding: 0 20px;
 }
 .primary:hover {
-  background: var(--accent);
-  filter: brightness(1.1);
+  background: var(--dim);
 }
 section,
 article,
@@ -100,7 +109,8 @@ dialog,
 #result {
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
   padding: clamp(14px, 4vw, 32px);
   overflow-wrap: anywhere;
   color: inherit;
@@ -124,11 +134,12 @@ h1 {
   margin-inline: -8px;
   padding: 4px 8px;
   border-radius: 6px;
-  caret-color: var(--accent);
+  caret-color: var(--ink);
 }
+:focus-visible,
 #title:focus,
 #body:focus {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
 #bar {
@@ -150,6 +161,17 @@ textarea {
 article {
   min-height: 60dvh;
 }
+article blockquote {
+  margin-inline: 0;
+  padding-left: 0.8em;
+  border-left: 3px solid var(--muted);
+  color: var(--dim);
+}
+article :not(pre) > code {
+  background: var(--bg);
+  border-radius: 4px;
+  padding: 0.15em 0.3em;
+}
 img {
   max-width: 100%;
 }
@@ -164,7 +186,7 @@ dialog {
   max-height: 90dvh;
 }
 dialog::backdrop {
-  background: #081a2366;
+  background: rgb(0 0 0 / 48%);
 }
 h2 {
   margin: 0;
@@ -189,10 +211,13 @@ label {
 }
 a,
 summary {
-  color: var(--accent);
+  color: var(--ink);
 }
-#error {
-  color: light-dark(#aa2439, #ffa3ad);
+#error:not(:empty) {
+  color: var(--ink);
+  font-weight: 700;
+  border-left: 3px solid currentColor;
+  padding-left: 10px;
 }
 footer button {
   padding: 0 6px;
@@ -210,7 +235,7 @@ footer button {
   color: var(--dim);
 }
 #badge {
-  color: var(--accent);
+  color: var(--ink);
   background: var(--paper);
   border-radius: 6px;
   padding: 2px 9px;
@@ -219,9 +244,13 @@ footer button {
 #draft,
 #library {
   margin-left: auto;
-  color: var(--accent);
+  color: var(--ink);
   border: 1px solid var(--line);
   background: var(--paper);
+}
+#draft:hover,
+#library:hover {
+  border-color: var(--muted);
 }
 nav .primary {
   margin-left: 0;
@@ -238,7 +267,7 @@ nav .primary {
 #rows small {
   display: block;
   font-weight: 400;
-  color: var(--accent);
+  color: var(--dim);
 }
 #rows {
   max-height: 50dvh;
@@ -257,13 +286,10 @@ nav .primary {
 #result[hidden] {
   display: none;
 }
-.danger {
-  color: light-dark(#ab2e31, #ff9c9c);
-}
-.destructive,
-.destructive:hover {
-  background: #aa2439;
-  color: white;
+.danger,
+.destructive {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 @media (max-width: 480px) {
   nav button,
@@ -291,7 +317,7 @@ nav .primary {
 #bar select {
   font: inherit;
   font-weight: 600;
-  color: var(--accent);
+  color: inherit;
   background: var(--paper);
   border: 0;
   width: 4.9em;
