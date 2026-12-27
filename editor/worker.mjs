@@ -29,9 +29,29 @@ export async function handle(
   resolveKeys = getKeys,
   send = fetch,
 ) {
-  const { pathname, origin } = new URL(request.url)
+  const { pathname } = new URL(request.url)
   if (pathname !== '/write' && !pathname.startsWith('/write/'))
     return env.ASSETS.fetch(request)
+  if (env.ADMIN_LIVE === '1') {
+    if (
+      (pathname === '/write' || pathname === '/write/') &&
+      ['GET', 'HEAD'].includes(request.method)
+    )
+      return Response.redirect('https://admin.nsym.dev/', 302)
+    return reply(410)
+  }
+  return handleEditor(request, env, 'https://nsym.dev', resolveKeys, send)
+}
+
+export async function handleEditor(
+  request,
+  env,
+  expectedOrigin,
+  resolveKeys = getKeys,
+  send = fetch,
+) {
+  const { origin, pathname } = new URL(request.url)
+  if (origin !== expectedOrigin) return reply(403)
   const token = request.headers.get('Cf-Access-Jwt-Assertion')
   if (!token) return reply(401, 'Cloudflare Access へのログインが必要です。')
   try {
@@ -53,15 +73,15 @@ export async function handle(
     return reply(401)
   }
   if (pathname === '/write/') return Response.redirect(origin + '/write', 302)
-  if (Object.hasOwn(pages, pathname)) {
+  const page = pathname === '/' ? '/write' : pathname
+  if (Object.hasOwn(pages, page)) {
     if (!['GET', 'HEAD'].includes(request.method)) return reply(405)
-    const [type, body] = pages[pathname]
+    const [type, body] = pages[page]
     return reply(200, request.method === 'HEAD' ? null : body, type)
   }
   if (!['/write/publish', '/write/manage'].includes(pathname)) return reply(404)
   if (request.method !== 'POST') return reply(405)
-  if (origin !== 'https://nsym.dev' || request.headers.get('Origin') !== origin)
-    return reply(403)
+  if (request.headers.get('Origin') !== origin) return reply(403)
   if (
     request.headers.get('Content-Type')?.split(';')[0].trim() !==
     'application/json'

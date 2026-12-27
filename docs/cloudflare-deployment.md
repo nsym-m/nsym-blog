@@ -57,3 +57,11 @@ test the real passkey. The authenticated /write/manage endpoint lists, reads, cr
 deletes articles. Drafts are explicitly saved to GitHub with published set to
 false. They remain visible in the public repository and its history.
 Check that draft HTML, page data, and OG images are absent after deployment.
+
+### Staged editor move
+
+The profile, /blog and /articles stay on nsym.dev. The separate admin configuration is intentionally outside the production workflow until the new hostname is ready.
+
+1. Protect the entire admin.nsym.dev hostname with Cloudflare Access using the same author-only policy. Assign the separate application audience to the blog-admin Worker's EDITOR_ACCESS secret. Set its BLOG_GITHUB_TOKEN secret through the deployment environment. Do not put secrets in this repository.
+2. After the normal static build and tests, deploy workers/admin.jsonc. Verify login, assets, a draft round trip and anonymous denial. Update the publishing workflow to rebuild the admin Worker with each site deployment, including the article index.
+3. Only after verification, set ADMIN_LIVE=1 on blog-site to redirect the old editor entry point and retire writes through the old hostname. Remove that flag to roll back before removing old bindings. Theme and device-local draft storage are scoped to the hostname.

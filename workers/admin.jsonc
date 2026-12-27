@@ -1,0 +1,10 @@
+{
+  "name": "blog-admin",
+  "main": "./admin.mjs",
+  "compatibility_date": "2026-12-16",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "admin.nsym.dev", "custom_domain": true }
+  ]
+}

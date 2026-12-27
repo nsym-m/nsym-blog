@@ -1,3 +1,4 @@
+import { admin } from '../workers/admin.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { generateKeyPair, SignJWT } from 'jose'
@@ -203,4 +204,61 @@ test('manage requires authentication; drafts, editing and deletion use version c
     200,
   )
   assert.deepEqual(await (await call('list')).json(), [])
+})
+
+test('admin has its own audience, origin and login, and never serves public assets', async () => {
+  const host = 'https://admin.nsym.dev'
+  const adminEnv = {
+    ...env,
+    EDITOR_ACCESS: JSON.stringify({ ...config, aud: 'admin' }),
+  }
+  const token = await jwt({ aud: 'admin' })
+  const checkAdmin = (path, auth, origin, body) =>
+    admin(
+      new Request(host + path, {
+        method: body ? 'POST' : 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: origin || host,
+          ...(auth ? { 'Cf-Access-Jwt-Assertion': auth } : {}),
+        },
+        body: body && JSON.stringify(body),
+      }),
+      adminEnv,
+      () => publicKey,
+      async () =>
+        Response.json({ content: { sha: 'a'.repeat(40) } }, { status: 201 }),
+    )
+  for (const path of [
+    '/',
+    '/write/app.js',
+    '/write/style.css',
+    '/write/manage',
+  ]) {
+    assert.equal((await checkAdmin(path)).status, 401)
+  }
+  assert.equal((await checkAdmin('/', valid)).status, 401)
+  const res = await checkAdmin('/', token)
+  assert.equal(res.status, 200)
+  assert.match(await res.text(), /href="https:\/\/nsym.dev\/"/)
+  assert.equal((await checkAdmin('/articles/anything', token)).status, 404)
+  const create = { ...article, action: 'create', published: false }
+  assert.equal(
+    (await checkAdmin('/write/manage', token, 'https://nsym.dev', create))
+      .status,
+    403,
+  )
+  assert.equal(
+    (await checkAdmin('/write/manage', token, host, create)).status,
+    201,
+  )
+  const live = { ...env, ADMIN_LIVE: '1' }
+  assert.equal(
+    (await check(request('/write'), null, live)).headers.get('location'),
+    host + '/',
+  )
+  assert.equal(
+    (await check(request('/write/manage', valid, create), null, live)).status,
+    410,
+  )
 })
