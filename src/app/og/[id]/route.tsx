@@ -41,11 +41,11 @@ export async function GET(
           width: '100%',
           height: '100%',
           display: 'flex',
-          background: 'linear-gradient(135deg, #b2f2bb 0%, #96f2d7 50%, #99e9f2 100%)',
+          background: 'linear-gradient(135deg, #546b85 0%, #384655 52%, #293440 100%)',
           padding: '48px',
         }}
       >
-        {/* 内側の白い背景 */}
+        {/* ダークテーマより少し明るい背景 */}
         <div
           style={{
             width: '100%',
@@ -53,7 +53,7 @@ export async function GET(
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            backgroundColor: '#ffffff',
+            backgroundColor: '#24282e',
             borderRadius: '8px',
             padding: '50px 60px',
           }}
@@ -70,7 +70,7 @@ export async function GET(
               style={{
                 fontSize: getFontSize(title.length),
                 fontWeight: 700,
-                color: '#1a1a1a',
+                color: '#f4f5f6',
                 lineHeight: 1.4,
                 margin: 0,
                 wordBreak: 'break-word',
@@ -111,7 +111,7 @@ export async function GET(
               <span
                 style={{
                   fontSize: '28px',
-                  color: '#374151',
+                  color: '#a8cff8',
                   fontWeight: 500,
                 }}
               >
