@@ -1,0 +1,30 @@
+.home,
+.archive {
+  box-sizing: border-box;
+  margin: auto;
+  width: 100%;
+  padding: 50px 32px 60px;
+}
+.home {
+  max-width: 1050px;
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  gap: 8%;
+}
+.archive {
+  max-width: 784px;
+}
+@media (max-width: 810px) {
+  .home,
+  .archive {
+    display: block;
+    max-width: 704px;
+    padding: 20px 24px 45px;
+  }
+}
+@media (max-width: 480px) {
+  .home,
+  .archive {
+    padding: 12px 20px 32px;
+  }
+}

@@ -48,8 +48,10 @@ function getFrontMatter(
 }
 
 async function getArticleExcerpt(mdText: string): Promise<string> {
+  // Keep the original byline in archived articles, but omit it from summaries.
+  const summary = mdText.replace(/にしやま(?:です|と申します)。/g, '')
   const contentText = (
-    await remark().use(remarkParse).use(strip).process(mdText)
+    await remark().use(remarkParse).use(strip).process(summary)
   ).toString()
 
   const excerpt = contentText

@@ -1,22 +1,14 @@
-/* ダークモード */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --text-color: #fcfcfc;
-  --background-color: #212121;
-  --seconory-color: #aaa9a9;
-  --seconory-background: #444343;
-  --link-icon: #bbb9b9;
+  --text-color:#f4f5f6;--background-color:#121416;--seconory-color:#a3a9b0;
+  --seconory-background:#1d2024;--link-icon:#bbb;--accent:#93c6ff;--line:#2b2e32;
 }
-
-/* ライトモード */
 :root[data-theme="light"] {
   color-scheme: light;
-  --text-color: #212121;
-  --background-color: #edf2f7;
-  --seconory-color: #535353;
-  --seconory-background: #fff;
-  --link-icon: #808080;
+  --text-color:#1b1d23;--background-color:#fdfdfc;--seconory-color:#636970;
+  --seconory-background:#f3f4f6;--link-icon:#808080;--accent:#315ea0;--line:#e6e6e6;
 }
+:root[data-theme][data-mono]{--accent:var(--text-color)}
 
 html {
   overflow-x: clip;
@@ -28,7 +20,8 @@ body {
   overflow-x: clip;
   color: var(--text-color);
   background-color: var(--background-color);
-  font-family: 'Roboto', 'YuGothic', 'Yu Gothic', '游ゴシック', '游ゴシック体', 'ヒラギノ角ゴ Pro W3', 'Hiragino Kaku Gothic Pro', 'Verdana', 'メイリオ', 'Meiryo', 'ＭＳ Ｐゴシック', 'MS PGothic', sans-serif;
+  margin:0;
+  font-family: -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;
 }
 
 a {

@@ -1,37 +1,53 @@
-import styles from "./AboutMe.module.css";
-import { config } from "../../config";
-import Image from "next/image"
+import styles from './AboutMe.module.css'
+import { config } from '../../config'
+import Image from 'next/image'
 
-export const AboutMe: React.FC = () => {
+const { github, twitter, zenn, qiita } = config.social
+const links = {
+  GitHub: 'https://github.com/' + github,
+  X: 'https://x.com/' + twitter,
+  Zenn: 'https://zenn.dev/' + zenn,
+  Qiita: 'https://qiita.com/' + qiita,
+}
+export function AboutMe() {
   return (
-    <div className={styles.container}>
+    <section className={styles.profile}>
       <Image
         className={styles.avatar}
-        src={`/images/${config.image.avatar}`}
-        alt="avatar"
-        width={200}
-        height={200}
+        src={'/images/' + config.image.avatar}
+        alt="猫のアイコン"
+        width={95}
+        height={95}
+        priority
       />
-      <h1 className={styles.name}>にしやま</h1>
-      <p className={styles.bio}>
-        7年目のバックエンドのプログラマーです。<br />
-        最近はGoばっか書いてます。まだまだ修行中。<br />
-        犬と猫を飼ってます。漫画とアニメが好きです。
+      <h1>
+        nsym<span>.</span>dev
+      </h1>
+      <p>
+        普段は Go でバックエンドを開発しています。
+        <br />
+        技術の話や読んだ本のことを書いています。
       </p>
       <div className={styles.links}>
-        <a href={`https://twitter.com/${config.social.twitter}`} target="_blank" className={styles.link} rel="noreferrer">
-          Twitter
-        </a>
-        <a href={`https://github.com/${config.social.github}`} target="_blank" className={styles.link} rel="noreferrer">
-          GitHub
-        </a>
-        <a href={`https://zenn.dev/${config.social.zenn}`} target="_blank" className={styles.link} rel="noreferrer">
-          Zenn
-        </a>
-        <a href={`https://qiita.com/${config.social.qiita}`} target="_blank" className={styles.link} rel="noreferrer">
-          Qiita
-        </a>
+        {Object.entries(links).map(([name, url]) => (
+          <a key={name} href={url} target="_blank" rel="noopener noreferrer">
+            {name}
+            <svg
+              aria-hidden="true"
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M5 19 19 5M6 5h13v13" />
+            </svg>
+          </a>
+        ))}
       </div>
-    </div>
-  );
-};
+    </section>
+  )
+}

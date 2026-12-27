@@ -1,12 +1,9 @@
+import social from './social.json'
 export const config = {
   siteTitle: "nsym.dev",
+  description: 'Go を中心としたバックエンド開発のメモと読書の記録。',
   siteUrl: 'https://nsym.dev',
-  social: {
-    twitter: 'nsym__m',
-    github: 'nsym-m',
-    zenn: 'nishiyama',
-    qiita: 'nsym__m',
-  },
+  social,
   image: {
     avatar: '60309119.jpeg',
     header: 'header.jpg',

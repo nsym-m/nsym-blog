@@ -1,71 +1,107 @@
-.container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 2rem 1.5rem;
-  background-color: var(--seconory-background);
-  border-radius: 12px;
-  margin-bottom: 2rem;
+.profile {
+  align-self: start;
+  position: sticky;
+  top: 60px;
 }
-
 .avatar {
+  display: block;
   border-radius: 50%;
-  width: 100px;
-  height: 100px;
-  object-fit: cover;
+  width: 92px;
+  height: 92px;
 }
-
-.name {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin: 1rem 0 0.5rem 0;
+.profile h1 {
+  font:
+    800 clamp(45px, 5.2vw, 58px)/1.14 'Helvetica Neue',
+    Helvetica,
+    sans-serif;
+  letter-spacing: -2.8px;
+  margin: 22px 0 17px;
 }
-
-.bio {
-  font-size: 0.95rem;
-  color: var(--seconory-color);
+.profile span,
+.links svg,
+.links a:hover {
+  color: var(--accent);
+}
+.profile p {
   margin: 0;
+  color: var(--seconory-color);
+  font-size: 15px;
+  line-height: 1.95;
+  text-wrap: pretty;
 }
-
-.links {
+.links,
+.links a {
   display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.links {
+  gap: 17px;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem 1.5rem;
-  margin-top: 1.25rem;
+  margin-top: 25px;
+  font: 600 14px Helvetica;
 }
-
-.link {
-  font-size: 0.9rem;
-  color: var(--text-color);
-  text-decoration: none;
-  padding: 0.4rem 0.75rem;
-  border-radius: 6px;
-  background-color: var(--background-color);
-  transition: opacity 0.2s ease;
-}
-
-.link:hover {
-  opacity: 0.7;
-  text-decoration: none;
-}
-
-@media (max-width: 640px) {
-  .container {
-    padding: 1.5rem 1rem;
-  }
-
-  .avatar {
-    width: 80px;
-    height: 80px;
-  }
-
-  .name {
-    font-size: 1.25rem;
-  }
-
+@media (max-width: 970px) {
   .links {
-    gap: 0.5rem 1rem;
+    font-size: 13px;
+    gap: 12px;
+  }
+  .profile p {
+    font-size: 14px;
+  }
+}
+@media (max-width: 810px) {
+  .profile {
+    position: relative;
+    top: auto;
+    padding-bottom: 58px;
+  }
+  .profile h1 {
+    margin: 0 0 18px;
+    font-size: 50px;
+  }
+  .avatar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 78px;
+    height: 78px;
+  }
+  .profile p {
+    max-width: calc(100% - 88px);
+  }
+  .links {
+    gap: 22px;
+    margin-top: 19px;
+  }
+}
+@media (max-width: 520px) {
+  .profile {
+    padding-bottom: 46px;
+  }
+  .avatar {
+    width: 65px;
+    height: 65px;
+    top: -3px;
+  }
+  .profile h1 {
+    font-size: 43px;
+    letter-spacing: -2.2px;
+    margin-bottom: 23px;
+  }
+  .profile p {
+    max-width: 100%;
+    font-size: 14px;
+  }
+  .links {
+    gap: 18px;
+  }
+}
+@media (max-width: 360px) {
+  .profile p {
+    font-size: 13px;
+  }
+  .links {
+    gap: 13px;
   }
 }

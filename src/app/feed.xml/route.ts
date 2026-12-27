@@ -19,7 +19,7 @@ export async function GET() {
   return new Response(
     `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>${xml(config.siteTitle)}</title>
-<link>${config.siteUrl}</link><description>にしやまの技術ブログ</description>
+<link>${config.siteUrl}</link><description>${xml(config.description)}</description>
 <language>ja</language>${items.join('\n')}</channel></rss>`,
     {
       headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' },

@@ -12,9 +12,20 @@ import styles from './Theme.module.css'
 
 const ThemeToggle = (): React.JSX.Element => {
   const [mounted, setMounted] = useState(false)
+  const [mono, setMono] = useState(false)
+  function palette(enabled: boolean) {
+    document.documentElement.toggleAttribute('data-mono', enabled)
+    setMono(enabled)
+    try {
+      localStorage.setItem('nsym.mono', String(enabled))
+    } catch {}
+  }
   const { theme, resolvedTheme, themes, setTheme } = useTheme()
 
   useEffect(() => {
+    try {
+      palette(localStorage.getItem('nsym.mono') === 'true')
+    } catch {}
     setMounted(true)
   }, [])
 
@@ -34,32 +45,17 @@ const ThemeToggle = (): React.JSX.Element => {
           className={styles.button}
           type="button"
         >
-          {resolvedTheme === 'light' ? (
-            <Sun />
-          ) : (
-            <Moon />
-          )}
+          {resolvedTheme === 'light' ? <Sun /> : <Moon />}
         </button>
       </DropdownMenu.Trigger>
 
-      <DropdownMenu.Content
-        align="center"
-      >
-        <DropdownMenu.Group className={styles.group + ` flex flex-col`}>
+      <DropdownMenu.Content align="center">
+        <DropdownMenu.Group className={styles.group}>
           {themes.map((item) => (
             <DropdownMenu.Item
               className={styles.item}
               key={item}
-              onClick={() => {
-                setTheme(item)
-                let newTheme = item
-                if (item === 'system') {
-                  const mql = window.matchMedia('(prefers-color-scheme: dark)')
-                  newTheme = mql.matches ? 'dark' : 'light'
-                }
-                const root = window.document.documentElement
-                root.setAttribute('data-theme', newTheme)
-              }}
+              onSelect={() => setTheme(item)}
             >
               <span className={styles.themeIcon}>
                 {item === 'light' ? (
@@ -74,6 +70,16 @@ const ThemeToggle = (): React.JSX.Element => {
               </span>
             </DropdownMenu.Item>
           ))}
+          <DropdownMenu.CheckboxItem
+            className={styles.item}
+            checked={mono}
+            onCheckedChange={palette}
+          >
+            <span className={styles.itemSpan}>白黒</span>
+            <DropdownMenu.ItemIndicator>
+              <Check />
+            </DropdownMenu.ItemIndicator>
+          </DropdownMenu.CheckboxItem>
         </DropdownMenu.Group>
       </DropdownMenu.Content>
     </DropdownMenu.Root>
