@@ -1,3 +1,4 @@
+import { setupEditor } from './controls.mjs'
 import { unified } from 'unified'
 import parse from 'remark-parse'
 import html from 'remark-rehype'
@@ -46,22 +47,23 @@ window.addEventListener('beforeunload', (e) => {
     e.returnValue = true
   }
 })
-$('bar').onclick = (e) => {
-  const { prefix, end = '' } = e.target.dataset
-  if (!prefix) return
-  const field = $('body'),
-    start = field.selectionStart,
-    stop = field.selectionEnd
-  const before =
-    prefix.endsWith(' ') && start && field.value[start - 1] !== '\n'
-      ? '\n' + prefix
-      : prefix
-  field.setRangeText(before + field.value.slice(start, stop) + end, start, stop)
-  field.focus()
-  field.setSelectionRange(start + before.length, stop + before.length)
-  save()
-}
-function view(preview) {
+setupEditor($('body'), $('bar'))
+let writingPosition
+function view(preview, restore = false) {
+  if (preview && !$('paper').hidden) {
+    const field = document.activeElement === $('title') ? $('title') : $('body')
+    writingPosition = {
+      field,
+      selection: [
+        field.selectionStart,
+        field.selectionEnd,
+        field.selectionDirection,
+      ],
+      scroll: field.scrollTop,
+      page: window.scrollY,
+    }
+  }
+
   $('paper').hidden = preview
   $('view').hidden = !preview
   $('edit').setAttribute('aria-pressed', String(!preview))
@@ -77,10 +79,33 @@ function view(preview) {
     })
     $('view').replaceChildren(h, content)
   }
-  window.scrollTo(0, 0)
+  if (!preview && restore && writingPosition) {
+    const { field, selection, scroll, page } = writingPosition
+    field.focus({ preventScroll: true })
+    field.setSelectionRange(...selection)
+    field.scrollTop = scroll
+    window.scrollTo(0, page)
+  } else window.scrollTo(0, 0)
+  if (!preview) writingPosition = null
 }
 $('preview').onclick = () => view(true)
-$('edit').onclick = () => view(false)
+$('edit').onclick = () => view(false, true)
+document.addEventListener('keydown', (e) => {
+  if (
+    busy ||
+    e.defaultPrevented ||
+    e.isComposing ||
+    e.keyCode === 229 ||
+    e.altKey ||
+    e.shiftKey ||
+    document.querySelector('dialog[open]')
+  )
+    return
+  const toggle = (e.metaKey || e.ctrlKey) && e.key === 'Enter'
+  if (!toggle && !(e.key === 'Escape' && !$('view').hidden)) return
+  e.preventDefault()
+  if (!e.repeat) view($('view').hidden, true)
+})
 function status() {
   const live = current?.published
   $('badge').textContent = current ? (live ? '公開中' : '下書き') : '新規'
@@ -119,7 +144,7 @@ function notice(text, link = false) {
 }
 function lock(yes) {
   busy = yes
-  for (const el of document.querySelectorAll('button,input,textarea'))
+  for (const el of document.querySelectorAll('button,input,textarea,select'))
     el.disabled = yes
 }
 async function api(payload) {

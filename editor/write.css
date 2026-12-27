@@ -133,13 +133,13 @@ h1 {
 }
 #bar {
   border-block: 1px solid var(--line);
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0;
   overflow: auto;
   white-space: nowrap;
   font-size: 14px;
   color: var(--dim);
-}
-#bar button {
-  padding: 0 8px;
 }
 textarea {
   resize: vertical;
@@ -280,5 +280,59 @@ nav .primary {
   nav .primary {
     font-size: 13px;
     padding: 0 4px;
+  }
+}
+#bar > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1 1 270px;
+}
+#bar select {
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--paper);
+  border: 0;
+  width: 4.9em;
+  height: 44px;
+  cursor: pointer;
+}
+#bar button {
+  min-width: 36px;
+  padding: 0 6px;
+}
+#bar svg {
+  width: 20px;
+  vertical-align: middle;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#bar b,
+#bar i {
+  font-size: 17px;
+  font-family: Georgia, serif;
+}
+details {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+summary {
+  cursor: pointer;
+}
+details p {
+  margin: 8px 0;
+}
+@media (max-width: 370px) {
+  #bar button {
+    min-width: 32px;
+    padding: 0 3px;
+  }
+  #bar {
+    font-size: 13px;
   }
 }

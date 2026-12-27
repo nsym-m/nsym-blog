@@ -21,8 +21,22 @@
         <span id="badge">新規</span><span id="saved" role="status"></span>
       </div>
       <nav>
-        <button id="edit" aria-pressed="true">執筆</button>
-        <button id="preview" aria-pressed="false">プレビュー</button>
+        <button
+          id="edit"
+          aria-pressed="true"
+          title="執筆に戻る (Esc)"
+          aria-keyshortcuts="Escape"
+        >
+          執筆
+        </button>
+        <button
+          id="preview"
+          aria-pressed="false"
+          title="プレビュー切替 (⌘/Ctrl+Enter)"
+          aria-keyshortcuts="Meta+Enter Control+Enter"
+        >
+          プレビュー
+        </button>
         <button id="draft">下書き保存</button>
         <button id="publish" class="primary">公開へ</button>
       </nav>
@@ -35,17 +49,72 @@
           maxlength="100"
           autocomplete="off"
         />
-        <div id="bar" aria-label="書式">
-          <button data-prefix="## ">見出し</button
-          ><button data-prefix="- ">リスト</button
-          ><button data-prefix="**" data-end="**">太字</button
-          ><button data-prefix="[" data-end="](https://)">リンク</button
-          ><button
-            data-prefix="&#96;&#96;&#96;&#10;"
-            data-end="&#10;&#96;&#96;&#96;"
-          >
-            コード
-          </button>
+        <div id="bar" role="group" aria-label="書式">
+          <div>
+            <select aria-label="見出しのレベル">
+              <option disabled selected>見出し</option>
+              <option value="2">大見出し（H2）</option>
+              <option value="3">中見出し（H3）</option>
+              <option value="4">小見出し（H4）</option>
+              <option value="0">本文に戻す</option>
+            </select>
+            <button
+              data-action="bold"
+              title="太字 (⌘/Ctrl+B)"
+              aria-label="太字"
+            >
+              <b>B</b>
+            </button>
+            <button
+              data-action="italic"
+              title="斜体 (⌘/Ctrl+I)"
+              aria-label="斜体"
+            >
+              <i>I</i>
+            </button>
+            <button
+              data-action="code"
+              title="インラインコード (⌘/Ctrl+E)"
+              aria-label="インラインコード"
+            >
+              &lt;/&gt;
+            </button>
+            <button data-action="link" title="リンク (⌘/Ctrl+K)">リンク</button>
+            <button data-action="block" title="コードブロック">コード</button>
+          </div>
+          <div>
+            <button data-action="bullet" title="箇条書き (⌘/Ctrl+Shift+8)">
+              リスト
+            </button>
+            <button
+              data-action="number"
+              title="番号付きリスト (⌘/Ctrl+Shift+7)"
+            >
+              番号
+            </button>
+            <button data-action="quote">引用</button>
+            <button
+              data-action="outdent"
+              title="字下げを減らす (Shift+Tab)"
+              aria-label="字下げを減らす"
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M2 3h16M2 17h16M11 8h7M11 12h7M6 7l-3 3 3 3" />
+              </svg>
+            </button>
+            <button
+              data-action="indent"
+              title="字下げを増やす (Tab)"
+              aria-label="字下げを増やす"
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M2 3h16M2 17h16M11 8h7M11 12h7M3 7l3 3-3 3" />
+              </svg>
+            </button>
+            <button data-action="break" title="段落内で改行 (Shift+Enter)">
+              改行
+            </button>
+          </div>
         </div>
         <textarea
           id="body"
@@ -53,6 +122,30 @@
           placeholder="ここから書き始めましょう。Markdown が使えます。"
           spellcheck="false"
         ></textarea>
+        <details>
+          <summary>Markdown の書き方とショートカット</summary>
+          <p>
+            ⌘ + Enter（Windows では Ctrl +
+            Enter）で執筆とプレビューを切り替えます。Esc でも執筆に戻れます。
+          </p>
+          <p>
+            段落の間は1行空けます。同じ段落やリスト項目の中で改行するには「改行」か
+            Shift + Enter を使います。
+          </p>
+          <p>
+            リストや引用は Enter で続きます。空の項目で Enter
+            を押すと終了します。複数行を選んで「リスト」「番号」「引用」を押すとまとめて設定・解除できます。
+          </p>
+          <p>
+            リストや選択範囲の字下げは Tab、戻すときは Shift + Tab。Esc のあとに
+            Tab を押すと本文欄から移動できます。
+          </p>
+          <p>
+            ⌘（Windows では Ctrl）と B で太字、I で斜体、E でインラインコード、K
+            でリンク。Shift も押しながら 7 で番号、8 で箇条書きになります。
+          </p>
+          <p>文字を選んで URL を貼り付けると、その文字がリンクになります。</p>
+        </details>
       </section>
       <article id="view" hidden></article>
       <footer>
