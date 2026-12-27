@@ -7,15 +7,25 @@ import stringify from 'rehype-stringify'
 
 const $ = (id) => document.getElementById(id)
 
-// Follow the blog's theme without changing its saved preference.
+// admin.nsym.dev has its own theme preference. System follows the device.
+function applyTheme(theme) {
+  if (theme === 'light' || theme === 'dark')
+    document.documentElement.dataset.theme = theme
+  else delete document.documentElement.dataset.theme
+  $('theme').value = document.documentElement.dataset.theme || 'system'
+}
+$('theme').onchange = ({ target }) => {
+  applyTheme(target.value)
+  try {
+    localStorage.setItem('theme', target.value)
+  } catch {}
+}
 function syncTheme() {
   let theme
   try {
     theme = localStorage.getItem('theme')
   } catch {}
-  if (theme === 'light' || theme === 'dark')
-    document.documentElement.dataset.theme = theme
-  else delete document.documentElement.dataset.theme
+  applyTheme(theme)
 }
 syncTheme()
 window.addEventListener('storage', (event) => {
