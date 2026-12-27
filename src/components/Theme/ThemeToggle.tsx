@@ -12,20 +12,9 @@ import styles from './Theme.module.css'
 
 const ThemeToggle = (): React.JSX.Element => {
   const [mounted, setMounted] = useState(false)
-  const [mono, setMono] = useState(false)
-  function palette(enabled: boolean) {
-    document.documentElement.toggleAttribute('data-mono', enabled)
-    setMono(enabled)
-    try {
-      localStorage.setItem('nsym.mono', String(enabled))
-    } catch {}
-  }
   const { theme, resolvedTheme, themes, setTheme } = useTheme()
 
   useEffect(() => {
-    try {
-      palette(localStorage.getItem('nsym.mono') === 'true')
-    } catch {}
     setMounted(true)
   }, [])
 
@@ -70,16 +59,6 @@ const ThemeToggle = (): React.JSX.Element => {
               </span>
             </DropdownMenu.Item>
           ))}
-          <DropdownMenu.CheckboxItem
-            className={styles.item}
-            checked={mono}
-            onCheckedChange={palette}
-          >
-            <span className={styles.itemSpan}>白黒</span>
-            <DropdownMenu.ItemIndicator>
-              <Check />
-            </DropdownMenu.ItemIndicator>
-          </DropdownMenu.CheckboxItem>
         </DropdownMenu.Group>
       </DropdownMenu.Content>
     </DropdownMenu.Root>
