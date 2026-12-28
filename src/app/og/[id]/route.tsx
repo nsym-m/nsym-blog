@@ -41,7 +41,7 @@ export async function GET(
           width: '100%',
           height: '100%',
           display: 'flex',
-          background: 'linear-gradient(135deg, #afe4fa 0%, #c9d8ff 52%, #e4c9fb 100%)',
+          background: 'linear-gradient(135deg, #afe4fa 0%, #c0dcfd 34%, #b5ebea 65%, #a3edbd 100%)',
           padding: '48px',
         }}
       >

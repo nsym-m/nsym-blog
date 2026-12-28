@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const title = article.header.matterData.title;
   const description = article.header.excerpt;
   const url = `${config.siteUrl}/blogs/${id}`;
-  const ogImageUrl = `${config.siteUrl}/og/${id}?v=3`;
+  const ogImageUrl = `${config.siteUrl}/og/${id}?v=4`;
 
   return {
     title: `${title} | ${config.siteTitle}`,
