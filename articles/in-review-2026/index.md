@@ -1,8 +1,8 @@
 ---
 title: "2026年の振り返り"
 createdAt: "2026-12-27 23:08:42"
-updatedAt: "2026-12-28 22:42:51"
-published: false
+updatedAt: "2026-12-28 22:58:06"
+published: true
 ---
 
 今年どんなことがあったかざっくり振り返ります
