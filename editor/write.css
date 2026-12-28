@@ -1,20 +1,12 @@
 :root {
-  color-scheme: light dark;
-  --bg: light-dark(#f2f2f2, #212121);
-  --ink: light-dark(#212121, #fcfcfc);
-  --paper: light-dark(#fff, #404040);
-  --line: light-dark(#ddd, #5f5f5f);
-  --dim: light-dark(#535353, #cecece);
-  --muted: light-dark(#727272, #bababa);
-  --hover: light-dark(#e8e8e8, #505050);
-  --active: light-dark(#dedede, #555);
-  --focus: light-dark(#848484, #a3a3a3);
-}
-:root[data-theme='light'] {
-  color-scheme: light;
-}
-:root[data-theme='dark'] {
-  color-scheme: dark;
+  --bg: var(--background-color);
+  --ink: var(--text-color);
+  --paper: var(--seconory-background);
+  --dim: var(--seconory-color);
+  --muted: light-dark(#717780, #a3a9b0);
+  --hover: light-dark(#e8eaed, #292d32);
+  --active: light-dark(#dfe2e6, #343a42);
+  --focus: var(--accent);
 }
 ::selection {
   color: var(--paper);
@@ -32,8 +24,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font:
-    16px/1.7 system-ui,
-    sans-serif;
+    16px/1.7 var(--site-font);
 }
 main {
   max-width: 780px;
@@ -63,12 +54,7 @@ header a {
   text-decoration: none;
 }
 #theme {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  padding: 0;
   margin-left: auto;
-  touch-action: manipulation;
 }
 #theme[data-next='light'] .moon,
 #theme:not([data-next='light']) .sun {
@@ -119,7 +105,6 @@ button:disabled {
   background: var(--dim);
 }
 section,
-article,
 dialog,
 #result {
   background: var(--paper);
@@ -136,8 +121,7 @@ textarea {
   width: 100%;
   padding: 0;
 }
-#title,
-h1 {
+#title {
   font-size: clamp(21px, 5vw, 30px);
   font-weight: 750;
   line-height: 1.5;
@@ -173,28 +157,11 @@ textarea {
   line-height: 1.9;
   margin-top: 16px;
 }
-article {
+#view {
   min-height: 60dvh;
-}
-article blockquote {
-  margin-inline: 0;
-  padding-left: 0.8em;
-  border-left: 3px solid var(--muted);
-  color: var(--dim);
-}
-article :not(pre) > code {
-  background: var(--bg);
-  border-radius: 4px;
-  padding: 0.15em 0.3em;
-}
-img {
-  max-width: 100%;
-}
-pre {
-  overflow: auto;
-  background: var(--bg);
-  padding: 12px;
-  border-radius: 8px;
+  max-width: 750px;
+  margin: auto;
+  line-height: normal;
 }
 dialog {
   width: min(92vw, 480px);
@@ -203,7 +170,7 @@ dialog {
 dialog::backdrop {
   background: rgb(0 0 0 / 48%);
 }
-h2 {
+dialog h2 {
   margin: 0;
 }
 dialog p,

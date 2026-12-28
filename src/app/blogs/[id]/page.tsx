@@ -67,7 +67,7 @@ export default async function Article({ params }: { params: Promise<{ id: string
   
   const articleHeader = (
     <>
-      <h1 className={utilStyles.headingXl}>{article.header.matterData.title}</h1>
+      <h1 className="article-title">{article.header.matterData.title}</h1>
       <div className={utilStyles.lightText}>
         <span className={utilStyles.mgr10}>公開日時：<Date dateString={article.header.matterData.createdAt} /></span>
         {article.header.matterData.updatedAt && (
@@ -82,7 +82,7 @@ export default async function Article({ params }: { params: Promise<{ id: string
       <Header />
       <ContentsLayout narrow sidebar={sidebar} header={articleHeader}>
         <article>
-          <div className={utilStyles.article} dangerouslySetInnerHTML={{ __html: article.bodyMdText }} />
+          <div className="article-body" dangerouslySetInnerHTML={{ __html: article.bodyMdText }} />
         </article>
         <div className={utilStyles.links}>
           <a href={intent + "?" + share.toString()} target="_blank" rel="noreferrer">

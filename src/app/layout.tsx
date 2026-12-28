@@ -1,4 +1,6 @@
+import '../styles/theme.css'
 import '../styles/global.css'
+import '../styles/article.css'
 import { GA_TRACKING_ID } from "../lib/gtag";
 import React, { ReactNode } from 'react'
 import ThemeProvider from '../components/Theme/ThemeProvider';

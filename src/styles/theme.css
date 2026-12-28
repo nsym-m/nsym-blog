@@ -1,0 +1,48 @@
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --text-color: #f4f5f6;
+  --background-color: #121416;
+  --seconory-color: #a3a9b0;
+  --seconory-background: #1d2024;
+  --link-icon: #bbb;
+  --accent: #93c6ff;
+  --line: #2b2e32;
+}
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --text-color: #1b1d23;
+  --background-color: #fdfdfc;
+  --seconory-color: #636970;
+  --seconory-background: #f3f4f6;
+  --link-icon: #808080;
+  --accent: #315ea0;
+  --line: #e6e6e6;
+}
+
+:root {
+  --site-font: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--text-color);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button.theme-toggle:hover {
+  color: var(--accent);
+}
+
+.theme-toggle svg {
+  width: 20px;
+  height: 20px;
+}

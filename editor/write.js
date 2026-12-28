@@ -71,14 +71,24 @@ function view(preview, restore = false) {
   $('preview').setAttribute('aria-pressed', String(preview))
   if (preview) {
     const h = document.createElement('h1')
+    h.className = 'article-title'
     h.textContent = $('title').value || '無題'
     const content = document.createElement('div')
+    content.className = 'article-body'
     content.innerHTML = String(processor.processSync($('body').value))
     content.querySelectorAll('a').forEach((a) => {
       a.target = '_blank'
       a.rel = 'noopener noreferrer'
     })
     $('view').replaceChildren(h, content)
+    const blocks = content.querySelectorAll('pre > code[class^="language-"]')
+    if (blocks.length) {
+      import('/write/highlight.js')
+        .then(({ highlight }) => highlight(blocks))
+        .catch(() => {
+          // Keep the sanitized plain code if the optional highlighter fails.
+        })
+    }
   }
   if (!preview && restore && writingPosition) {
     const { field, selection, scroll, page } = writingPosition

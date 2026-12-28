@@ -2,14 +2,29 @@ import { build } from 'esbuild'
 import { readFile, writeFile } from 'node:fs/promises'
 const bundle = await build({
   entryPoints: ['editor/write.js'],
+  external: ['/write/highlight.js'],
   bundle: true,
   write: false,
   minify: true,
 })
+const highlighter = await build({
+  entryPoints: ['editor/highlight.mjs'],
+  format: 'esm',
+  bundle: true,
+  write: false,
+  minify: true,
+})
+// Bundle the public theme and article styles inside the authenticated editor.
+const styles = await Promise.all(
+  ['editor/write.css', 'src/styles/theme.css', 'src/styles/article.css'].map(
+    (file) => readFile(file, 'utf8'),
+  ),
+)
 const pages = {
   '/write': ['text/html', await readFile('editor/write.html', 'utf8')],
   '/write/app.js': ['text/javascript', bundle.outputFiles[0].text],
-  '/write/style.css': ['text/css', await readFile('editor/write.css', 'utf8')],
+  '/write/highlight.js': ['text/javascript', highlighter.outputFiles[0].text],
+  '/write/style.css': ['text/css', styles.join('\n')],
 }
 await writeFile(
   'editor/generated.mjs',

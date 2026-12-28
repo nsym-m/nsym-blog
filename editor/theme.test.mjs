@@ -56,3 +56,19 @@ test('restore an explicit theme and switch it in one tap', () => {
     assert.equal(page.button.dataset.next, theme)
   }
 })
+
+test('each origin keeps its own preference while using the same system fallback', () => {
+  const a = editor(null, true)
+  const b = editor(null, true)
+  assert.equal(a.root.dataset.theme, 'dark')
+  assert.equal(b.root.dataset.theme, 'dark')
+  a.button.onclick()
+  assert.equal(a.root.dataset.theme, 'light')
+  assert.equal(b.saved(), null)
+  assert.equal(b.root.dataset.theme, 'dark')
+  b.changeSystem(false)
+  assert.equal(b.root.dataset.theme, 'light')
+  b.button.onclick()
+  assert.equal(b.saved(), 'dark')
+  assert.equal(a.saved(), 'light')
+})

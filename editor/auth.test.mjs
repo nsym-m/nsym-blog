@@ -57,6 +57,7 @@ test('public pages remain accessible, private resources require login', async ()
   for (const p of [
     '/write',
     '/write/app.js',
+    '/write/highlight.js',
     '/write/style.css',
     '/write/publish',
   ])
@@ -232,6 +233,7 @@ test('admin validates its configured audience and origin and never serves public
   for (const path of [
     '/',
     '/write/app.js',
+    '/write/highlight.js',
     '/write/style.css',
     '/write/manage',
   ]) {
@@ -266,7 +268,7 @@ test('admin validates its configured audience and origin and never serves public
 test('shared Access login serves the editor only on admin after cutover', async () => {
   const live = { ...env, ADMIN_LIVE: '1' }
   const host = 'https://admin.nsym.dev'
-  for (const path of ['/', '/write/app.js', '/write/style.css']) {
+  for (const path of ['/', '/write/app.js', '/write/highlight.js', '/write/style.css']) {
     const req = new Request(host + path, {
       headers: { 'Cf-Access-Jwt-Assertion': valid },
     })
