@@ -191,6 +191,15 @@ label {
   font-size: 14px;
   font-weight: 600;
 }
+#slug:not(:read-only) {
+  background: var(--bg);
+}
+#url {
+  display: block;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
 a,
 summary {
   color: var(--ink);

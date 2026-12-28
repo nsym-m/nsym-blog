@@ -1,7 +1,15 @@
 import social from './social.json'
+
+const profile = [
+  '普段は GoやJavaでバックエンドを開発しています。',
+  '技術の話や読んだ本のことを書いています。',
+  '犬と猫と暮らしています。',
+]
+
 export const config = {
   siteTitle: "nsym.dev",
-  description: 'Go を中心としたバックエンド開発のメモと読書の記録。',
+  profile,
+  description: profile.join(''),
   siteUrl: 'https://nsym.dev',
   social,
   image: {

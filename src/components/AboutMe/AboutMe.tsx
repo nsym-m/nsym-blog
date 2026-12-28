@@ -23,11 +23,7 @@ export function AboutMe() {
       <h1>
         nsym<span>.</span>dev
       </h1>
-      <p>
-        普段は Go でバックエンドを開発しています。
-        <br />
-        技術の話や読んだ本のことを書いています。
-      </p>
+      <p>{config.profile.join('\n')}</p>
       <div className={styles.links}>
         {Object.entries(links).map(([name, url]) => (
           <a key={name} href={url} target="_blank" rel="noopener noreferrer">

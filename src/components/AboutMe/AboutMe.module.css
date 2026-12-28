@@ -30,6 +30,7 @@
   color: var(--seconory-color);
   font-size: 15px;
   line-height: 1.95;
+  white-space: pre-line;
   text-wrap: pretty;
 }
 .links,

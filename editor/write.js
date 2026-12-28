@@ -40,7 +40,9 @@ let current = null,
   filter = 'all'
 function count() {
   $('count').textContent = Array.from($('body').value).length + ' 文字'
-  $('url').textContent = 'nsym.dev/blogs/' + $('slug').value
+}
+function showURL() {
+  $('url').textContent = 'https://nsym.dev/blogs/' + $('slug').value
 }
 function save() {
   dirty = true
@@ -48,7 +50,11 @@ function save() {
   $('saved').textContent = '未保存'
   count()
 }
-for (const id of ['title', 'body', 'slug']) $(id).oninput = save
+for (const id of ['title', 'body']) $(id).oninput = save
+$('slug').oninput = () => {
+  $('error').textContent = ''
+  showURL()
+}
 window.addEventListener('beforeunload', (e) => {
   if (dirty || busy) {
     e.preventDefault()
@@ -131,7 +137,6 @@ function status() {
   $('draft').textContent = live ? '下書きに戻す' : '下書き保存'
   $('publish').textContent = live ? '更新へ' : '公開へ'
   $('remove').hidden = !current
-  $('slug').readOnly = !!current
   $('saved').textContent = current ? '保存済み' : ''
   count()
 }
@@ -140,7 +145,7 @@ function openEditor(item) {
   current = item
   $('title').value = item?.title || ''
   $('body').value = item?.body || ''
-  $('slug').value = item?.slug || newSlug()
+  $('slug').defaultValue = item?.slug || newSlug()
   dirty = false
   $('result').hidden = true
   status()
@@ -263,30 +268,37 @@ function prepare(next) {
     notice('タイトル' + (draft ? '' : 'と本文') + 'を入力してください。')
     return
   }
+  // The URL belongs to this confirmation only. Cancelling must not rename
+  // a draft or change the target of a later save or delete.
+  $('slug').value = current?.slug || $('slug').defaultValue
+  $('slug').readOnly = del || !!current?.published
+  $('slugHelp').hidden = $('slug').readOnly
+  showURL()
   if (draft && !current?.published && $('slug').checkValidity()) return submit()
-  $('heading').textContent = del
-    ? '記事を削除'
-    : draft
-      ? '下書きに戻す'
-      : current?.published
-        ? '公開記事を更新'
-        : '記事を公開'
-  $('summary').textContent = del ? current.title : $('title').value.trim()
-  $('hint').textContent = del
-    ? '記事ファイルを削除します。未保存の変更も失われます。'
-    : draft
+  if (del) {
+    $('heading').textContent = '記事を削除'
+    $('hint').textContent =
+      '記事ファイルを削除します。未保存の変更も失われます。'
+    $('send').textContent = '削除する'
+  } else if (draft) {
+    const live = current?.published
+    $('heading').textContent = live ? '下書きに戻す' : '下書きを保存'
+    $('hint').textContent = live
       ? '公開中の記事を取り下げ、今の内容を下書きとして保存します。'
-      : '保存後、数分でブログに反映されます。'
-  $('send').textContent = del
-    ? '削除する'
-    : draft
-      ? '下書きに戻す'
-      : current?.published
-        ? '更新する'
-        : '公開する'
+      : '下書き用のURLを入力してください。'
+    $('send').textContent = live ? '下書きに戻す' : '保存する'
+  } else {
+    $('heading').textContent = current?.published
+      ? '公開記事を更新'
+      : '記事を公開'
+    $('hint').textContent = '保存後、数分でブログに反映されます。'
+    $('send').textContent = current?.published ? '更新する' : '公開する'
+  }
+  $('summary').textContent = del ? current.title : $('title').value.trim()
   $('send').classList.toggle('destructive', del)
   $('error').textContent = ''
   $('confirm').showModal()
+  if (!$('slug').readOnly) $('slug').select()
 }
 $('remove').onclick = () => prepare('delete')
 $('draft').onclick = () => prepare('draft')
@@ -308,7 +320,14 @@ async function submit() {
   const del = mode === 'delete',
     published = mode === 'publish',
     wasLive = current?.published
-  const action = del ? 'delete' : current ? 'update' : 'create'
+  const rename = published && current && !wasLive && slug !== $('slug').value
+  const action = del
+    ? 'delete'
+    : rename
+      ? 'publishAs'
+      : current
+        ? 'update'
+        : 'create'
   $('saved').textContent = del ? '削除中…' : '保存中…'
   $('error').textContent = ''
   lock(true)
@@ -316,6 +335,7 @@ async function submit() {
     const result = await api({
       action,
       slug,
+      ...(rename ? { newSlug: $('slug').value } : {}),
       sha: current?.sha,
       ...(del ? { confirm: slug } : { title, body, published }),
     })
@@ -368,7 +388,7 @@ try {
     importedDraft = raw
     $('title').value = old.title || ''
     $('body').value = old.body || ''
-    if (old.slug) $('slug').value = old.slug
+    if (old.slug) $('slug').defaultValue = old.slug
     save()
   }
 } catch {}

@@ -3,6 +3,56 @@ import { index } from './generated.mjs'
 const valid = (s) =>
   typeof s === 'string' && s.length <= 80 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s)
 const result = (status, data) => ({ status, data })
+const fileFor = (id) => 'articles/' + id + '/index.md'
+
+// Publish and retire the draft in one commit. A concurrent push must leave
+// both paths untouched rather than publishing twice or deleting newer edits.
+async function publishAs(api, draft, slug, message, content) {
+  const latest = await api('commits?sha=main&per_page=1')
+  if (!latest.ok) return result(502)
+  const [head] = await latest.json()
+  const base = head?.commit?.tree?.sha
+  if (!base || !head.sha) return result(502)
+  const files = await api('git/trees/' + base + '?recursive=1')
+  if (!files.ok) return result(502)
+  const { tree, truncated } = await files.json()
+  if (truncated) return result(502)
+  const oldPath = fileFor(draft.slug)
+  const target = 'articles/' + slug
+  if (
+    !tree.some((f) => f.path === oldPath && f.sha === draft.sha) ||
+    tree.some((f) => f.path === target || f.path.startsWith(target + '/'))
+  )
+    return result(409)
+
+  const createObject = async (kind, payload) => {
+    const res = await api('git/' + kind, 'POST', payload)
+    if (!res.ok) throw Error('Cannot create Git object')
+    const { sha } = await res.json()
+    if (!sha) throw Error('Missing Git object ID')
+    return sha
+  }
+  const sha = await createObject('blobs', { content, encoding: 'base64' })
+  const nextTree = await createObject('trees', {
+    base_tree: base,
+    tree: [
+      { path: oldPath, type: 'blob', mode: '100644', sha: null },
+      { path: fileFor(slug), type: 'blob', mode: '100644', sha },
+    ],
+  })
+  const commit = await createObject('commits', {
+    message,
+    tree: nextTree,
+    parents: [head.sha],
+  })
+  const res = await api('git/refs/heads/main', 'PATCH', {
+    sha: commit,
+    force: false,
+  })
+  if (!res.ok) return result([409, 422].includes(res.status) ? 409 : 502)
+  return result(200, { sha, slug, published: true })
+}
+
 function read(file) {
   const bytes = Uint8Array.from(atob(file.content), (c) => c.charCodeAt(0))
   const text = new TextDecoder().decode(bytes)
@@ -30,9 +80,10 @@ export async function manage(data, token, send) {
       },
       body: payload ? JSON.stringify(payload) : undefined,
     })
-  const pathFor = (id) => 'contents/articles/' + id + '/index.md'
+  const pathFor = (id) => 'contents/' + fileFor(id)
   const load = async (id) => {
     const res = await api(pathFor(id) + '?ref=main')
+    if (res.status === 404 && action === 'publishAs') return null
     if (!res.ok) throw Error('Cannot read article')
     const { meta, sha, body } = read(await res.json())
     return {
@@ -67,7 +118,16 @@ export async function manage(data, token, send) {
       ),
     )
   }
-  if (!valid(slug) || !['read', 'create', 'update', 'delete'].includes(action))
+  const rename = action === 'publishAs'
+  if (
+    rename &&
+    (!valid(data.newSlug) || data.newSlug === slug || published !== true)
+  )
+    return result(422)
+  if (
+    !valid(slug) ||
+    !['read', 'create', 'update', 'delete', 'publishAs'].includes(action)
+  )
     return result(422)
   if (action === 'read') {
     const { meta, ...article } = await load(slug)
@@ -108,7 +168,8 @@ export async function manage(data, token, send) {
     .slice(0, 19)
     .replace('T', ' ')
   const prev = create ? null : await load(slug)
-  if (prev && prev.sha !== sha) return result(409)
+  if (!create && prev?.sha !== sha) return result(409)
+  if (rename && prev.published !== false) return result(409)
   const meta = {
     ...prev?.meta,
     title: title.trim(),
@@ -125,11 +186,10 @@ export async function manage(data, token, send) {
   let binary = ''
   for (let i = 0; i < bytes.length; i += 8192)
     binary += String.fromCharCode(...bytes.subarray(i, i + 8192))
-  const res = await api(pathFor(slug), 'PUT', {
-    ...commit,
-    message: (published ? 'post: ' : 'draft: ') + meta.title,
-    content: btoa(binary),
-  })
+  const message = (published ? 'post: ' : 'draft: ') + meta.title
+  const content = btoa(binary)
+  if (rename) return publishAs(api, prev, data.newSlug, message, content)
+  const res = await api(pathFor(slug), 'PUT', { ...commit, message, content })
   if (!res.ok) return result([409, 422].includes(res.status) ? 409 : 502)
   const saved = await res.json()
   return result(res.status, { sha: saved.content.sha, slug, published })

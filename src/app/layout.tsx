@@ -13,6 +13,9 @@ export default function RootLayout({
   return (
     <html lang="ja-JP" suppressHydrationWarning>
       <head>
+        <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
         <link rel="alternate" type="application/rss+xml" title="nsym.dev" href="/feed.xml" />
         <meta name="color-scheme" content="light dark" />
         {/* Global Site Tag (gtag.js) - Google Analytics */}
