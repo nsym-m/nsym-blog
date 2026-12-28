@@ -2,6 +2,8 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { Cat } from '../Icons/Cat'
+import { Zenn } from '../Icons/Zenn'
 import type { Post } from '../../lib/posts'
 import styles from './ArticleList.module.css'
 
@@ -9,6 +11,54 @@ const normalize = (value: string) => value.normalize('NFKC').toLowerCase()
 const platforms = ['nsym.dev', 'Zenn', 'Qiita']
 const host = (p: Post) => p.source || 'nsym.dev'
 const latest = 8
+
+function CardContent({ post, date }: { post: Post; date: string }) {
+  return (
+    <>
+      <h2>{post.matterData.title}</h2>
+      <svg
+        className={styles.cardArrow}
+        width="19"
+        height="19"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d={post.url ? 'M5 19 19 5M6 5h13v13' : 'M3 12h17m-7-7 7 7-7 7'} />
+      </svg>
+      <div className={styles.cardMeta}>
+        <span className={styles.source} data-source={host(post)}>
+          <span aria-hidden="true">
+            {post.source === 'Zenn' ? (
+              <Zenn />
+            ) : post.source === 'Qiita' ? (
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+              >
+                <circle cx="9.4" cy="9.4" r="7" />
+                <path d="m12 14 5 4" />
+              </svg>
+            ) : (
+              <Cat size={18} />
+            )}
+          </span>
+          {host(post)}
+        </span>
+        <time dateTime={date}>{date.replaceAll('-', '.')}</time>
+      </div>
+    </>
+  )
+}
 
 export function ArticleList({
   articles,
@@ -58,7 +108,8 @@ export function ArticleList({
           <input
             id="article-search"
             type="search"
-            placeholder="タイトル・概要・掲載先を検索"
+            placeholder="記事を検索"
+            title="タイトル・概要・掲載先を検索"
             aria-label="記事を検索"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -94,7 +145,7 @@ export function ArticleList({
           </button>
         ))}
       </div>
-      <div aria-live="polite">
+      <div aria-live="polite" className={home ? undefined : styles.cards}>
         {!visible.length && (
           <p>
             該当する記事がありません。
@@ -112,7 +163,8 @@ export function ArticleList({
         )}
         {visible.map((p) => {
           const date = p.matterData.createdAt.slice(0, 10)
-          const content = (
+          const className = home ? styles.row : styles.card
+          const content = home ? (
             <>
               <span className={styles.meta}>
                 <time dateTime={date}>{date.replaceAll('-', '.')}</time>
@@ -123,6 +175,8 @@ export function ArticleList({
                 {p.url ? '↗' : '→'}
               </span>
             </>
+          ) : (
+            <CardContent post={p} date={date} />
           )
           return p.url ? (
             <a
@@ -130,12 +184,12 @@ export function ArticleList({
               href={p.url}
               target="_blank"
               rel="noopener noreferrer"
-              className={styles.row}
+              className={className}
             >
               {content}
             </a>
           ) : (
-            <Link key={p.id} href={'/blogs/' + p.id} className={styles.row}>
+            <Link key={p.id} href={'/blogs/' + p.id} className={className}>
               {content}
             </Link>
           )
