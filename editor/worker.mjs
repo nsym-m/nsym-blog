@@ -1,3 +1,5 @@
+import { lookupMetadata } from '../src/lib/link-metadata.mjs'
+import { previewURL } from '../src/lib/link-cards.mjs'
 import { manage } from './manage.mjs'
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 import pages from './generated.mjs'
@@ -86,7 +88,9 @@ export async function handleEditor(
     const [type, body] = pages[page]
     return reply(200, request.method === 'HEAD' ? null : body, type)
   }
-  if (!['/write/publish', '/write/manage'].includes(pathname)) return reply(404)
+  const preview = pathname === '/write/link-preview'
+  if (!preview && !['/write/publish', '/write/manage'].includes(pathname))
+    return reply(404)
   if (request.method !== 'POST') return reply(405)
   if (request.headers.get('Origin') !== origin) return reply(403)
   if (
@@ -94,13 +98,18 @@ export async function handleEditor(
     'application/json'
   )
     return reply(415)
-  if (!env.BLOG_GITHUB_TOKEN) return reply(503)
+  if (!preview && !env.BLOG_GITHUB_TOKEN) return reply(503)
   if (Number(request.headers.get('Content-Length')) > 524288) return reply(413)
   let data
   try {
     data = await request.json()
   } catch {
     return reply(400)
+  }
+  if (preview) {
+    if (!previewURL(data?.url)) return reply(400)
+    const metadata = await lookupMetadata(data.url, send)
+    return reply(200, JSON.stringify(metadata), 'application/json')
   }
   try {
     const result = await manage(

@@ -268,7 +268,12 @@ test('admin validates its configured audience and origin and never serves public
 test('shared Access login serves the editor only on admin after cutover', async () => {
   const live = { ...env, ADMIN_LIVE: '1' }
   const host = 'https://admin.nsym.dev'
-  for (const path of ['/', '/write/app.js', '/write/highlight.js', '/write/style.css']) {
+  for (const path of [
+    '/',
+    '/write/app.js',
+    '/write/highlight.js',
+    '/write/style.css',
+  ]) {
     const req = new Request(host + path, {
       headers: { 'Cf-Access-Jwt-Assertion': valid },
     })
@@ -276,7 +281,10 @@ test('shared Access login serves the editor only on admin after cutover', async 
     assert.equal(res.status, 200)
     assert.match(res.headers.get('Cache-Control'), /no-store/)
   }
-  assert.equal((await admin(request('/write', valid), env, () => publicKey)).status, 403)
+  assert.equal(
+    (await admin(request('/write', valid), env, () => publicKey)).status,
+    403,
+  )
   for (const path of ['/write', '/write/']) {
     const res = await check(request(path, valid), null, live)
     assert.equal(res.status, 302)
@@ -311,4 +319,46 @@ test('redirect legacy article and index links without losing query parameters', 
   ]) {
     assert.equal((await check(request(path))).status, 200)
   }
+})
+
+test('only an authenticated same-origin preview can fetch metadata, without author credentials', async () => {
+  const origin = 'https://admin.nsym.dev'
+  const url = 'https://example.com/blog'
+  let calls = 0
+  const invoke = (token, from = origin) =>
+    admin(
+      new Request(origin + '/write/link-preview', {
+        method: 'POST',
+        headers: {
+          Origin: from,
+          'Content-Type': 'application/json',
+          'Cf-Access-Jwt-Assertion': token,
+        },
+        body: JSON.stringify({ url }),
+      }),
+      env,
+      () => publicKey,
+      async (target, opts) => {
+        calls++
+        assert.equal(target, url)
+        assert.equal(opts.redirect, 'manual')
+        assert.equal(opts.credentials, 'omit')
+        assert.deepEqual(Object.keys(opts.headers).sort(), [
+          'Accept',
+          'User-Agent',
+        ])
+        return new Response(
+          '<title>記事</title><meta property="og:image" content="/card.png">',
+          { headers: { 'Content-Type': 'text/html' } },
+        )
+      },
+    )
+  assert.equal((await invoke('')).status, 401)
+  assert.equal((await invoke(valid, 'https://nsym.dev')).status, 403)
+  assert.equal(calls, 0)
+  assert.deepEqual(await (await invoke(valid)).json(), {
+    title: '記事',
+    image: 'https://example.com/card.png',
+  })
+  assert.equal(calls, 1)
 })

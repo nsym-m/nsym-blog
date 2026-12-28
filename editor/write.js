@@ -1,3 +1,6 @@
+import { watchLinkImages } from '../src/lib/link-image.mjs'
+import { markPreviewLinks } from '../src/lib/link-cards.mjs'
+import { previewLinks } from './link-preview.mjs'
 import { setupTheme } from './theme.mjs'
 import { setupEditor } from './controls.mjs'
 import { markdownToHast } from '../src/lib/markdown.mjs'
@@ -7,9 +10,13 @@ import stringify from 'rehype-stringify'
 const $ = (id) => document.getElementById(id)
 
 setupTheme($('theme'))
+watchLinkImages($('view'))
 
 const repo = 'nsym-m/nsym-blog'
-const processor = markdownToHast().use(sanitize).use(stringify)
+const processor = markdownToHast()
+  .use(sanitize)
+  .use(markPreviewLinks)
+  .use(stringify)
 function timestamp() {
   return new Date(Date.now() + 9 * 3600000)
     .toISOString()
@@ -81,6 +88,7 @@ function view(preview, restore = false) {
       a.rel = 'noopener noreferrer'
     })
     $('view').replaceChildren(h, content)
+    previewLinks(content)
     const blocks = content.querySelectorAll('pre > code[class^="language-"]')
     if (blocks.length) {
       import('/write/highlight.js')

@@ -1,3 +1,4 @@
+import { LinkImages } from './LinkImages'
 import { getAllArticleIds, getArticle } from '../../../lib/articles'
 import Date from '../../../components/Date'
 import ContentsLayout from '../../../components/ContentsLayout/ContentsLayout'
@@ -83,6 +84,7 @@ export default async function Article({ params }: { params: Promise<{ id: string
       <ContentsLayout narrow sidebar={sidebar} header={articleHeader}>
         <article>
           <div className="article-body" dangerouslySetInnerHTML={{ __html: article.bodyMdText }} />
+          <LinkImages />
         </article>
         <div className={utilStyles.links}>
           <a href={intent + "?" + share.toString()} target="_blank" rel="noreferrer">

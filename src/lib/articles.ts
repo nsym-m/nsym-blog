@@ -3,6 +3,8 @@ import path from 'path'
 import matter from 'gray-matter'
 import { remark } from 'remark'
 import strip from 'strip-markdown'
+import { renderLinkCards } from './link-cards.mjs'
+import { publicLinkMetadata } from './public-link-metadata.mjs'
 import { markdownToHast } from './markdown.mjs'
 import remarkParse from 'remark-parse'
 import rehypeStringify from 'rehype-stringify'
@@ -201,6 +203,7 @@ export async function getArticle(id: string): Promise<Article> {
 
   const contentHtml = (
     await markdownToHast()
+      .use(renderLinkCards, publicLinkMetadata)
       .use(rehypeSlug) // 見出しに id を自動付与
       .use(rehypePrettyCode, {
         theme: theme,
