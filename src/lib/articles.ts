@@ -3,9 +3,8 @@ import path from 'path'
 import matter from 'gray-matter'
 import { remark } from 'remark'
 import strip from 'strip-markdown'
-import { unified } from 'unified'
+import { markdownToHast } from './markdown.mjs'
 import remarkParse from 'remark-parse'
-import remark2rehype from 'remark-rehype'
 import rehypeStringify from 'rehype-stringify'
 import rehypePrettyCode from 'rehype-pretty-code'
 import rehypeSlug from 'rehype-slug'
@@ -201,9 +200,7 @@ export async function getArticle(id: string): Promise<Article> {
   )
 
   const contentHtml = (
-    await unified()
-      .use(remarkParse)
-      .use(remark2rehype)
+    await markdownToHast()
       .use(rehypeSlug) // 見出しに id を自動付与
       .use(rehypePrettyCode, {
         theme: theme,

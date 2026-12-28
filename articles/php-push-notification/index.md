@@ -7,24 +7,24 @@ published: true
 
 # はじめに
 
-こんにちは。<br>
+こんにちは。
 にしやまです。
 
 遅くなってしまい大変申し訳ございませんなのですが、この記事は[TechCommit アドベントカレンダー2021](https://qiita.com/advent-calendar/2021/tech-commit)の投稿です。
 
-今回は[Firebase Admin SDK for PHP（非公式）](https://firebase-php.readthedocs.io/en/5.14.1/cloud-messaging.html)を利用したLaravelでPush通知の送信処理について書いてみたいと思います。<br>
+今回は[Firebase Admin SDK for PHP（非公式）](https://firebase-php.readthedocs.io/en/5.14.1/cloud-messaging.html)を利用したLaravelでPush通知の送信処理について書いてみたいと思います。
 PHPがGoogleに見捨てられてしまったので、Googleさんは公式でPHPのAdminSDKを用意してくれていません。かなしいね。（個人の感想です。本当に見捨てられてしまってるかは存じ上げません。）
 
 # Push通知とは
 
 Push通知の基本的な仕組みとして、Kii Cloudさんの
-[プッシュ通知の仕組み](https://docs.kii.com/ja/guides/cloudsdk/android/managing-push-notification/push-overview/structure/)という記事がわかりやすかったので参考になるかもです。<br>
+[プッシュ通知の仕組み](https://docs.kii.com/ja/guides/cloudsdk/android/managing-push-notification/push-overview/structure/)という記事がわかりやすかったので参考になるかもです。
 上記の記事内の、「アプリケーションサーバー（Kii Cloud）」の役割を担う部分が今回の実装対象になります。
 
 また、FCMの公式の[FCM アーキテクチャの概要](https://firebase.google.com/docs/cloud-messaging/fcm-architecture?hl=ja)もけっこうわかりやすいので一読してみるといいかもです。
 
-サーバー側からGoogleやAppleの管理するプッシュ通知配信サーバーを介して各ユーザーの端末に送信されています。<br>
-なので、今回の実装は「GoogleやAppleのプッシュ通知配信サーバー」に対してプッシュ通知送信を依頼する処理の書き方になります。<br>
+サーバー側からGoogleやAppleの管理するプッシュ通知配信サーバーを介して各ユーザーの端末に送信されています。
+なので、今回の実装は「GoogleやAppleのプッシュ通知配信サーバー」に対してプッシュ通知送信を依頼する処理の書き方になります。
 前述のFirebase Admin SDK for PHP（非公式）を利用してそれを行っています。
 
 ちなみに、Firebase Admin SDK for PHP（非公式）の場合だと、Appleのプッシュ通知配信サーバー（APNs）に直接送るのではなく、FCMを介してAPNsに送信しています。
@@ -124,7 +124,7 @@ class NotificationController extends Controller
 
 `PushNotificationRequest`の内容は要件に応じてよしなに。
 
-`$response`の中の`success_count`に応じて成否のレスポンスを決めています。<br>
+`$response`の中の`success_count`に応じて成否のレスポンスを決めています。
 またこれはAPIで呼び出される機能である想定です。
 
 ここはそんなに説明することないので、呼び出し元の`FirebaseHelper`について。

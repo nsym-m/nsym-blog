@@ -1,7 +1,5 @@
 import { setupEditor } from './controls.mjs'
-import { unified } from 'unified'
-import parse from 'remark-parse'
-import html from 'remark-rehype'
+import { markdownToHast } from '../src/lib/markdown.mjs'
 import sanitize from 'rehype-sanitize'
 import stringify from 'rehype-stringify'
 
@@ -33,7 +31,7 @@ window.addEventListener('storage', (event) => {
 })
 
 const repo = 'nsym-m/nsym-blog'
-const processor = unified().use(parse).use(html).use(sanitize).use(stringify)
+const processor = markdownToHast().use(sanitize).use(stringify)
 function timestamp() {
   return new Date(Date.now() + 9 * 3600000)
     .toISOString()

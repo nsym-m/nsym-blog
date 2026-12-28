@@ -103,7 +103,7 @@ published: true
 愛するということは今月読み終わりたかったのですが前述のように仕事や他の本（DB自作本）などがあり読みきれませんでした。
 
 また新しい会社が始まって技術モチベがとても上がっているので入手してから2年ほど積んでたDatabase Design and Implementationも始めました。これは読むだけでなく実装もしてます。本はJavaですが実装はGoでやってます。
-同僚に[『Build Your Own Database From Scratch in Go』](https://build-your-own.org/database/)という本も教えてもらったのでこれも参考文献にしつつ進めています。<br>
+同僚に[『Build Your Own Database From Scratch in Go』](https://build-your-own.org/database/)という本も教えてもらったのでこれも参考文献にしつつ進めています。
 この実装は数ヶ月くらいはかかるだろうと思うので、並行して他の本も読んでいきたいところです。
 
 あと今月は読んだ本が多かったからというのもあるけど、月初にまとめてじゃなくて読んだ時に感想をここに投稿したい気持ちがある、まとめて保持しておくのが手間。
