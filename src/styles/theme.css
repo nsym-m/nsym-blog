@@ -1,12 +1,12 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   --text-color: #f4f5f6;
-  --background-color: #121416;
-  --seconory-color: #a3a9b0;
-  --seconory-background: #1d2024;
+  --background-color: #1c1f22;
+  --seconory-color: #aab1b9;
+  --seconory-background: #292d31;
   --link-icon: #bbb;
   --accent: #93c6ff;
-  --line: #2b2e32;
+  --line: #393e44;
 }
 :root,
 :root[data-theme='light'] {

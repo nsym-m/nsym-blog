@@ -3,9 +3,9 @@
   --ink: var(--text-color);
   --paper: var(--seconory-background);
   --dim: var(--seconory-color);
-  --muted: light-dark(#717780, #a3a9b0);
-  --hover: light-dark(#e8eaed, #292d32);
-  --active: light-dark(#dfe2e6, #343a42);
+  --muted: light-dark(#717780, var(--dim));
+  --hover: light-dark(#e8eaed, #363c42);
+  --active: light-dark(#dfe2e6, #414951);
   --focus: var(--accent);
 }
 ::selection {
