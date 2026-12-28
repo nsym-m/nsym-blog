@@ -1,52 +1,20 @@
-.item {
-  padding-bottom: 0.5rem;
-  padding-top: 0.5rem;
-  display: flex;
-}
-
-.itemSpan {
-  margin-right: 10px;
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
-  width: 3.5rem;
-}
-
-.item[data-highlighted] {
-  background: var(--seconory-background);
-  outline: none;
-}
-.group {
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--background-color);
-  border: 1px solid var(--line);
-  padding: 4px;
-  min-width: 138px;
-}
-.item {
-  cursor: pointer;
-  border-radius: 6px;
-}
 .button {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: transparent;
-  cursor: pointer;
-  border: none;
-  width: 36px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   color: inherit;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 .button:hover {
   color: var(--accent);
 }
-.button svg,
-.themeIcon svg {
+.button svg {
   width: 20px;
   height: 20px;
-}
-.themeIcon {
-  padding-left: 8px;
-  display: flex;
 }

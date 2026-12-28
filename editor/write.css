@@ -62,20 +62,17 @@ header a {
   letter-spacing: -0.04em;
   text-decoration: none;
 }
-.theme {
-  display: flex;
-  align-items: center;
-  gap: 3px;
+#theme {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
   margin-left: auto;
-  margin-right: 6px;
+  touch-action: manipulation;
 }
-.theme select {
-  font: inherit;
-  color: inherit;
-  border: none;
-  background: var(--bg);
-  min-height: 44px;
-  cursor: pointer;
+#theme[data-next='light'] .moon,
+#theme:not([data-next='light']) .sun {
+  display: none;
 }
 header #library {
   margin-left: 0;

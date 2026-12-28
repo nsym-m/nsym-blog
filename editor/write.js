@@ -1,3 +1,4 @@
+import { setupTheme } from './theme.mjs'
 import { setupEditor } from './controls.mjs'
 import { markdownToHast } from '../src/lib/markdown.mjs'
 import sanitize from 'rehype-sanitize'
@@ -5,30 +6,7 @@ import stringify from 'rehype-stringify'
 
 const $ = (id) => document.getElementById(id)
 
-// admin.nsym.dev has its own theme preference. System follows the device.
-function applyTheme(theme) {
-  if (theme === 'light' || theme === 'dark')
-    document.documentElement.dataset.theme = theme
-  else delete document.documentElement.dataset.theme
-  $('theme').value = document.documentElement.dataset.theme || 'system'
-}
-$('theme').onchange = ({ target }) => {
-  applyTheme(target.value)
-  try {
-    localStorage.setItem('theme', target.value)
-  } catch {}
-}
-function syncTheme() {
-  let theme
-  try {
-    theme = localStorage.getItem('theme')
-  } catch {}
-  applyTheme(theme)
-}
-syncTheme()
-window.addEventListener('storage', (event) => {
-  if (event.key === 'theme' || event.key === null) syncTheme()
-})
+setupTheme($('theme'))
 
 const repo = 'nsym-m/nsym-blog'
 const processor = markdownToHast().use(sanitize).use(stringify)

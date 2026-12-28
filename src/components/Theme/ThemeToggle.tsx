@@ -1,68 +1,31 @@
 'use client'
 
-import React from 'react'
-import Monitor from '../Icons/Monitor'
+import { useEffect, useState } from 'react'
+import { useTheme } from 'next-themes'
 import Sun from '../Icons/Sun'
 import Moon from '../Icons/Moon'
-import { Check } from '../Icons/Check'
-import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { useTheme } from 'next-themes'
-import { useEffect, useState } from 'react'
+import { themeAction } from '../../lib/theme.mjs'
 import styles from './Theme.module.css'
 
-const ThemeToggle = (): React.JSX.Element => {
+export default function ThemeToggle() {
   const [mounted, setMounted] = useState(false)
-  const { theme, resolvedTheme, themes, setTheme } = useTheme()
+  const { resolvedTheme, setTheme } = useTheme()
 
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+  useEffect(() => setMounted(true), [])
 
-  if (!mounted) {
-    return (
-      <div className="rounded border p-2 dark:border-gray-500">
-        <div className="size-6"></div>
-      </div>
-    )
-  }
+  // Reserve the tap target while the browser resolves the saved or system theme.
+  if (!mounted) return <span className={styles.button} aria-hidden="true" />
 
+  const { next, label } = themeAction(resolvedTheme)
   return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger asChild>
-        <button
-          aria-label="カラーテーマを選択する"
-          className={styles.button}
-          type="button"
-        >
-          {resolvedTheme === 'light' ? <Sun /> : <Moon />}
-        </button>
-      </DropdownMenu.Trigger>
-
-      <DropdownMenu.Content align="center">
-        <DropdownMenu.Group className={styles.group}>
-          {themes.map((item) => (
-            <DropdownMenu.Item
-              className={styles.item}
-              key={item}
-              onSelect={() => setTheme(item)}
-            >
-              <span className={styles.themeIcon}>
-                {item === 'light' ? (
-                  <Sun />
-                ) : item === 'system' ? (
-                  <Monitor />
-                ) : (
-                  <Moon />
-                )}
-                <span className={styles.itemSpan}>{item}</span>
-                {item === theme && <Check></Check>}
-              </span>
-            </DropdownMenu.Item>
-          ))}
-        </DropdownMenu.Group>
-      </DropdownMenu.Content>
-    </DropdownMenu.Root>
+    <button
+      type="button"
+      className={styles.button}
+      aria-label={label}
+      title={label}
+      onClick={() => setTheme(next)}
+    >
+      {next === 'light' ? <Sun /> : <Moon />}
+    </button>
   )
 }
-
-export default ThemeToggle
