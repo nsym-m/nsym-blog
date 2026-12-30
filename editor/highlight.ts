@@ -5,7 +5,14 @@ import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 import theme from '../src/assets/dark-colorblind.json' with { type: 'json' }
 
 const highlighter = createHighlighterCore({
-  themes: [theme],
+  themes: [
+    {
+      name: theme.name,
+      fg: theme.colors['editor.foreground'],
+      bg: theme.colors['editor.background'],
+      tokenColors: theme.tokenColors,
+    },
+  ],
   engine: createJavaScriptRegexEngine({ forgiving: true }),
   langs: [
     import('shiki/langs/typescript.mjs'),
@@ -22,15 +29,15 @@ const highlighter = createHighlighterCore({
   ],
 })
 
-export async function highlight(blocks) {
+export async function highlight(blocks: HTMLElement[]) {
   const shiki = await highlighter
   for (const code of blocks) {
-    if (!code.isConnected) continue
+    if (!code.isConnected || !code.parentElement) continue
     const language = code.className.slice('language-'.length)
     const lang = shiki.getLoadedLanguages().includes(language)
       ? language
       : 'text'
-    const source = code.textContent.replace(/\n$/, '')
+    const source = (code.textContent || '').replace(/\n$/, '')
     const { tokens } = shiki.codeToTokens(source, { lang, theme: theme.name })
     const fragment = document.createDocumentFragment()
     for (const line of tokens) {
@@ -40,7 +47,7 @@ export async function highlight(blocks) {
       for (const token of line) {
         const span = document.createElement('span')
         span.textContent = token.content
-        span.style.color = token.color
+        if (token.color) span.style.color = token.color
         row.append(span)
       }
       if (fragment.childNodes.length) fragment.append('\n')

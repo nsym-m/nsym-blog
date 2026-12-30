@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { formatLines, inline, newline } from './markdown.mjs'
+import { formatLines, inline, newline } from './markdown.ts'
 import { unified } from 'unified'
 import parse from 'remark-parse'
 

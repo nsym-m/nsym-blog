@@ -56,10 +56,6 @@ header a {
 #theme {
   margin-left: auto;
 }
-#theme[data-next='light'] .moon,
-#theme:not([data-next='light']) .sun {
-  display: none;
-}
 header #library {
   margin-left: 0;
 }

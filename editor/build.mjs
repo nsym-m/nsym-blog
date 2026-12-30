@@ -1,14 +1,15 @@
 import { build } from 'esbuild'
 import { readFile, writeFile } from 'node:fs/promises'
 const bundle = await build({
-  entryPoints: ['editor/write.js'],
-  external: ['/write/highlight.js'],
+  entryPoints: ['editor/main.tsx'],
+  jsx: 'automatic',
+  define: { 'process.env.NODE_ENV': '"production"' },
   bundle: true,
   write: false,
   minify: true,
 })
 const highlighter = await build({
-  entryPoints: ['editor/highlight.mjs'],
+  entryPoints: ['editor/highlight.ts'],
   format: 'esm',
   bundle: true,
   write: false,

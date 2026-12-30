@@ -49,6 +49,16 @@ Provision these encrypted secrets on blog-admin outside Git.
 - BLOG_GITHUB_TOKEN grants Contents read/write only on this repository.
   It is separate from the Actions deployment token.
 
+The React and TypeScript editor starts in `editor/main.tsx`. The blog and
+editor share the theme button, article styles and Markdown renderer. Each
+origin keeps its own theme preference. The editor uses esbuild separately
+from the public Next.js export and loads syntax highlighting on demand.
+
+To check editor changes locally, run `npx tsc --noEmit`, then
+`node editor/build.mjs` and `node --test editor/*.test.mjs` with Node.js 24.
+The generated Worker module also contains the private article index.
+Keep it out of browser bundles and the static asset directory.
+
 The workflow rebuilds the editor and article index on each push. After the
 static export, run `node --test editor/*.test.mjs`. To deploy the editor on
 its own, use `npx wrangler@4.175.0 deploy --config workers/admin.jsonc`.

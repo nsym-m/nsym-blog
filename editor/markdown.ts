@@ -1,21 +1,40 @@
+export type InlineAction = 'bold' | 'italic' | 'link' | 'block' | 'code'
+export type LineAction =
+  | 'indent'
+  | 'outdent'
+  | 'bullet'
+  | 'number'
+  | 'quote'
+  | ''
+  | '## '
+  | '### '
+  | '#### '
+export type Edit = {
+  from: number
+  to: number
+  text: string
+  select?: [number, number]
+}
+
 // Offsets are UTF-16 indices, just like textarea.selectionStart/End.
 const list = /^([-+*]|\d{1,9}[.)])([ \t]+)/
 const quote = /^(?:[ \t]*>[ \t]?)+/
 const heading = /^#{1,6}[ \t]+/
-const lineStart = (value, at) => value.slice(0, at).lastIndexOf('\n') + 1
-function lineEnd(value, at) {
+const lineStart = (value: string, at: number) =>
+  value.slice(0, at).lastIndexOf('\n') + 1
+function lineEnd(value: string, at: number) {
   const end = value.indexOf('\n', at)
   return end < 0 ? value.length : end
 }
 
-function parts(line) {
+function parts(line: string) {
   const quotes = line.match(quote)?.[0] ?? ''
-  const indent = line.slice(quotes.length).match(/^[ \t　]*/)[0]
+  const indent = line.slice(quotes.length).match(/^[ \t　]*/)?.[0] ?? ''
   const content = line.slice(quotes.length + indent.length)
   return { quotes, indent, content, marker: content.match(list) }
 }
 
-function fencePrefix(value, at) {
+function fencePrefix(value: string, at: number) {
   let fence = '',
     prefix = ''
   for (const line of value.slice(0, at).split('\n')) {
@@ -33,7 +52,7 @@ function fencePrefix(value, at) {
   return fence ? prefix : null
 }
 
-function nextMarker([, symbol, space]) {
+function nextMarker([, symbol, space]: RegExpMatchArray) {
   if (symbol.length === 1) return symbol + space
   const digits = symbol.slice(0, -1)
   return (
@@ -43,19 +62,26 @@ function nextMarker([, symbol, space]) {
   )
 }
 
-export function newline(value, from, to, hard = false) {
+export function newline(
+  value: string,
+  from: number,
+  to: number,
+  hard = false,
+): Edit {
   const start = lineStart(value, from)
   const left = value.slice(start, from)
   const right = value.slice(to, lineEnd(value, to))
   const { quotes, indent, content, marker } = parts(left)
   const prefix = quotes + indent
-  const insert = (text) => ({ from, to, text })
+  const insert = (text: string) => ({ from, to, text })
   const code = fencePrefix(value, from)
   if (code !== null) {
     const outer = left.startsWith(code) ? code : ''
-    return insert('\n' + outer + left.slice(outer.length).match(/^[ \t]*/)[0])
+    return insert(
+      '\n' + outer + (left.slice(outer.length).match(/^[ \t]*/)?.[0] ?? ''),
+    )
   }
-  const exit = (outer) => ({
+  const exit = (outer: string) => ({
     from: start,
     to: to + right.length,
     text: outer + (start ? '\n' + outer : ''),
@@ -85,11 +111,16 @@ export function newline(value, from, to, hard = false) {
   return insert('\n' + prefix)
 }
 
-export function listLine(value, at) {
+export function listLine(value: string, at: number) {
   return !!parts(value.slice(lineStart(value, at), lineEnd(value, at))).marker
 }
 
-export function formatLines(value, from, to, action) {
+export function formatLines(
+  value: string,
+  from: number,
+  to: number,
+  action: LineAction,
+): Edit {
   const start = lineStart(value, from)
   const end = lineEnd(value, to > from && value[to - 1] === '\n' ? to - 1 : to)
   const lines = value.slice(start, end).split('\n')
@@ -116,7 +147,7 @@ export function formatLines(value, from, to, action) {
   }
   const numbered = action === 'number'
   const isList = numbered || action === 'bullet'
-  const matches = (line) => {
+  const matches = (line: string) => {
     const { quotes, marker } = parts(line)
     if (action === 'quote') return !!quotes
     return marker && marker[1].length > 1 === numbered
@@ -146,7 +177,13 @@ export function formatLines(value, from, to, action) {
   return { from: start, to: end, text, select: [cursor, cursor] }
 }
 
-export function inline(value, from, to, action, url = '') {
+export function inline(
+  value: string,
+  from: number,
+  to: number,
+  action: InlineAction,
+  url = '',
+): Edit {
   const selected = value.slice(from, to)
   let before, after
   if (action === 'link') {
@@ -154,7 +191,7 @@ export function inline(value, from, to, action, url = '') {
     after = '](' + (url || 'https://') + ')'
   } else if (action === 'block') {
     let size = 3
-    for (const [run] of selected.matchAll(/`+/g))
+    for (const run of selected.match(/`+/g) ?? [])
       size = Math.max(size, run.length + 1)
     const fence = '`'.repeat(size)
     before = (from && value[from - 1] !== '\n' ? '\n' : '') + fence + '\n'
